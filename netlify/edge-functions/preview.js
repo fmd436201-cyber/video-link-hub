@@ -1,18 +1,58 @@
+const BLOGS = {
+  "1": "https://deshiviralbd827.blogspot.com",
+  "2": "https://8kvideobd.blogspot.com"
+};
+
+const DEFAULT_THUMB = "https://via.placeholder.com/1280x720/0d1017/38bdf8?text=VIDEO+LINK+HUB";
+
+function upgradeBloggerImg(url) {
+  if (!url) return DEFAULT_THUMB;
+  return url
+    .replace(/\/s\d+(-c)?\//, "/s1600/")
+    .replace(/\/w\d+-h\d+[^\/]*\//, "/s1600/")
+    .replace(/\/w\d+\//, "/s1600/")
+    .replace(/=s\d+(-c)?$/, "=s1600")
+    .replace(/=w\d+-h\d+[^&]*$/, "=s1600");
+}
+
 export default async (request, context) => {
   const url = new URL(request.url);
-  const title = url.searchParams.get("title");
-  const thumb = url.searchParams.get("thumb");
+  const b = url.searchParams.get("b");
+  const p = url.searchParams.get("p");
+  let title = url.searchParams.get("title");
+  let thumb = url.searchParams.get("thumb");
 
   const response = await context.next();
   const contentType = response.headers.get("content-type") || "";
 
-  if (!contentType.includes("text/html") || (!title && !thumb)) {
+  if (!contentType.includes("text/html") || (!b && !p && !title && !thumb)) {
     return response;
+  }
+
+  if (b && p && BLOGS[b]) {
+    try {
+      const feedUrl = `${BLOGS[b]}/feeds/posts/default/${encodeURIComponent(p)}?alt=json`;
+      const res = await fetch(feedUrl);
+      if (res.ok) {
+        const data = await res.json();
+        const entry = data && data.entry;
+        if (entry) {
+          title = ((entry.title && entry.title.$t) || "VIDEO LINK HUB").replace(/\s+/g, " ").trim();
+          const htmlBody = (entry.content && entry.content.$t) || (entry.summary && entry.summary.$t) || "";
+          const m = htmlBody.match(/<img[^>]+src=['"]([^'"]+)['"]/i);
+          if (m && m[1]) {
+            thumb = upgradeBloggerImg(m[1]);
+          } else if (entry.media$thumbnail && entry.media$thumbnail.url) {
+            thumb = upgradeBloggerImg(entry.media$thumbnail.url);
+          }
+        }
+      }
+    } catch (e) {}
   }
 
   let html = await response.text();
   const safeTitle = (title || "VIDEO LINK HUB").replace(/"/g, "&quot;");
-  const safeThumb = (thumb || "https://via.placeholder.com/1280x720/0d1017/38bdf8?text=VIDEO+LINK+HUB").replace(/"/g, "&quot;");
+  const safeThumb = upgradeBloggerImg(thumb).replace(/"/g, "&quot;");
 
   const ogTags = `
     <meta property="og:type" content="website" />
