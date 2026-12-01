@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="pageTitle">VIDEO LINK HUB</title>
+
+  <!-- Monetag Tag Script Zone 318347 -->
+  <script async="async" data-cfasync="false" data-zone="318347" src="https://quge5.com/88/tag.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #090c12;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    a { color: #38bdf8; text-decoration: none; }
+
+    /* Header */
+    .site-header {
+      background: #0f1420;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+    .brand span { color: #ef4444; }
+    .search-input {
+      background: #161c2c;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      min-width: 200px;
+    }
+
+    /* Container */
+    .wrap {
+      max-width: 1060px;
+      margin: 22px auto;
+      padding: 0 14px;
+    }
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #f1f5f9;
+    }
+    .back-btn {
+      background: #1a2236;
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Homepage Grid */
+    .post-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #131826;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56,189,248,0.45);
+    }
+    .thumb-box {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #07090f;
+      overflow: hidden;
+    }
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .play-pill {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(239,68,68,0.92);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .card-body { padding: 12px; }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .status-msg {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 13px;
+      padding: 24px 10px;
+    }
+    .load-more-wrap {
+      margin-top: 24px;
+      display: flex;
+      justify-content: center;
+    }
+    .load-more-btn {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #fff;
+      padding: 11px 24px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37,99,235,0.3);
+    }
+
+    /* Unlock Card View */
+    .hub-card {
+      max-width: 720px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #131722 0%, #0d1017 100%);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    }
+    .hub-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 12px;
+    }
+    .brand-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.4px;
+    }
+    .brand-dot i {
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .badge-hd {
+      background: rgba(239,68,68,0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239,68,68,0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .hub-body { padding: 18px; }
+    .video-heading {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+    .preview-box {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      background: #05070c;
+      border: 1px solid rgba(255,255,255,0.1);
+      aspect-ratio: 16 / 9;
+    }
+    .preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0.84;
+    }
+    .preview-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(0,0,0,0.08) 25%, rgba(0,0,0,0.72) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .play-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 26px;
+      box-shadow: 0 10px 30px rgba(239,68,68,0.5);
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .action-area {
+      text-align: center;
+      padding: 14px 0 4px;
+    }
+    .unlock-btn {
+      width: 100%;
+      max-width: 380px;
+      padding: 15px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(37,99,235,0.35);
+    }
+    .wait-box {
+      display: none;
+      max-width: 380px;
+      margin: 0 auto;
+      padding: 16px;
+      background: #090c12;
+      border: 1px solid rgba(56,189,248,0.25);
+      border-radius: 10px;
+    }
+    .wait-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #38bdf8;
+      margin-bottom: 10px;
+    }
+    .wait-sec { color: #fbbf24; font-weight: 800; }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      transition: width 1s linear;
+    }
+    .done-box {
+      display: none;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+    .continue-link {
+      display: block;
+      width: 100%;
+      padding: 15px 24px;
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(34,197,94,0.35);
+    }
+    .tips-box {
+      margin-top: 16px;
+      padding: 11px 14px;
+      background: rgba(251,191,36,0.07);
+      border-left: 3px solid #f59e0b;
+      border-radius: 0 8px 8px 0;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+    .ad-bottom {
+      margin: 24px auto 6px;
+      padding: 8px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      text-align: center;
+      max-width: 900px;
+    }
+    .ad-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" onclick="goHome()">VIDEO LINK <span>HUB</span></div>
+      <input class="search-input" id="searchInput" oninput="filterPosts()" placeholder="ভিডিও খুঁজুন..." type="search" />
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- Homepage View -->
+    <div id="homeView">
+      <div class="section-bar">
+        <h1 class="section-title">সব ভিডিও এক জায়গায়</h1>
+      </div>
+      <div class="post-grid" id="postGrid"></div>
+      <div class="status-msg" id="statusMsg">ভিডিও লোড হচ্ছে...</div>
+      <div class="load-more-wrap">
+        <button class="load-more-btn" id="loadMoreBtn" onclick="loadMoreItems()" style="display:none;" type="button">Load More</button>
+      </div>
+    </div>
+
+    <!-- Unlock View -->
+    <div id="unlockView" style="display:none;">
+      <div class="section-bar">
+        <button class="back-btn" onclick="goHome()" type="button">← সব ভিডিও দেখুন</button>
+      </div>
+
+      <div class="hub-card">
+        <div class="hub-top">
+          <span class="brand-dot"><i></i> VIDEO LINK HUB</span>
+          <span class="badge-hd">1080p HD</span>
+        </div>
+
+        <div class="hub-body">
+          <h2 class="video-heading" id="videoTitle">HD Video Stream</h2>
+
+          <div class="preview-box" onclick="startUnlock()">
+            <img id="thumbImg" src="https://via.placeholder.com/1280x720/0d1017/38bdf8?text=HD+Media+Preview" alt="Media Preview" />
+            <div class="preview-overlay">
+              <div class="play-circle">▶</div>
+            </div>
+          </div>
+
+          <div class="meta-strip">
+            <span>⚡ Fast Mirror Active</span>
+            <span>🔒 Protected Stream Link</span>
+            <span>📱 Mobile Optimized</span>
+          </div>
+
+          <div class="action-area">
+            <button class="unlock-btn" id="unlockBtn" onclick="startUnlock()" type="button">
+              🔓 Generate Watch / Download Link
+            </button>
+
+            <div class="wait-box" id="waitBox">
+              <div class="wait-text">
+                লিংক প্রস্তুত হচ্ছে... <span class="wait-sec" id="secText">15</span>s
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="progressBar"></div>
+              </div>
+            </div>
+
+            <div class="done-box" id="doneBox">
+              <a class="continue-link" id="finalLink" href="#" rel="noopener noreferrer" target="_blank">
+                ▶ Continue to Video / File
+              </a>
+            </div>
+          </div>
+
+          <div class="tips-box">
+            <strong>টিপস:</strong> বাটনে ক্লিক করার পর কোনো নতুন ট্যাব বা বিজ্ঞাপন খুললে সেখানে ১৫ সেকেন্ড অপেক্ষা করুন, তারপর ব্যাক করে এই পেজে ফিরে এলেই ভিডিও/ফাইল প্লে করার অপশন পাবেন।
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Native Banner -->
+    <div class="ad-bottom">
+      <div class="ad-label">Sponsored</div>
+      <script async="async" data-cfasync="false" fetchpriority="high" src="https://biomanos.org/21/19569bfdcd01f201f8a18840fe36e122"></script>
+      <div id="container-19569bfdcd01f201f8a18840fe36e122"></div>
+    </div>
+  </div>
+
+  <!-- Adsterra Social Bar -->
+  <script data-cfasync="false" src="https://biomanos.org/14/9ff16a8369d37f7c90195ba28f780d8e"></script>
+
+  <!-- AdOperator Tag Script -->
+  <script data-cfasync="false" src="//wwr.giriudog.com/?tag=0ffe2aeb"></script>
+
+  <script>
+    (function() {
+      var SITE_NAME = "VIDEO LINK HUB";
+      var BLOGS = [
+        "https://deshiviralbd827.blogspot.com",
+        "https://8kvideobd.blogspot.com"
+      ];
+      var BLOCKED = [
+        "blogger.googleusercontent.com", "arwf.org", "auctionr.org",
+        "bicea.org", "afders.org", "benchform.org", "biomanos.org", "giriudog.com"
+      ];
+      var PREFERRED = ["mega.nz", "mediafire.com", "terabox", "t.me", ".mp4", ".mkv", "drive.google.com"];
+      var DEFAULT_THUMB = "https://via.placeholder.com/1280x720/0d1017/38bdf8?text=HD+Media+Preview";
+
+      var allItems = [];
+      var visibleCount = 12;
+      var timerInterval = null;
+      var unlockRunning = false;
+      var feedErrors = [];
+
+      function extractThumb(html, entry) {
+        if (entry && entry.media$thumbnail && entry.media$thumbnail.url) {
+          return entry.media$thumbnail.url.replace(/\/s\d+(-c)?\//, "/w640/");
+        }
+        var m = html.match(/<img[^>]+src=['"]([^'"]+)['"]/i);
+        if (!m) return DEFAULT_THUMB;
+        return m[1].replace(/\/s\d+(-c)?\//, "/w640/").replace(/\/w\d+-h\d+[^\/]*\//, "/w640/");
+      }
+
+      function extractDest(html, entry) {
+        var matches = html.match(/href=['"](https?:\/\/[^'"]+)['"]/gi) || [];
+        var urls = matches.map(function(x) { return x.slice(6, -1); })
+          .filter(function(u) { return !BLOCKED.some(function(b) { return u.indexOf(b) !== -1; }); });
+
+        var pref = urls.find(function(u) {
+          return PREFERRED.some(function(k) { return u.toLowerCase().indexOf(k) !== -1; });
+        });
+        if (pref) return pref;
+        if (urls.length > 0) return urls[0];
+
+        var alt = (entry.link || []).find(function(l) { return l.rel === "alternate"; });
+        return alt ? alt.href : "https://deshiviralbd827.blogspot.com/";
+      }
+
+      function openUnlock(item) {
+        if (timerInterval) clearInterval(timerInterval);
+        unlockRunning = false;
+
+        document.getElementById("homeView").style.display = "none";
+        document.getElementById("unlockView").style.display = "block";
+        document.getElementById("pageTitle").innerText = item.title + " - " + SITE_NAME;
+        document.getElementById("videoTitle").innerText = item.title;
+        document.getElementById("thumbImg").src = item.thumb;
+        document.getElementById("finalLink").href = item.link;
+
+        document.getElementById("unlockBtn").style.display = "inline-block";
+        document.getElementById("waitBox").style.display = "none";
+        document.getElementById("doneBox").style.display = "none";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      window.goHome = function() {
+        if (timerInterval) clearInterval(timerInterval);
+        unlockRunning = false;
+        window.history.replaceState({}, document.title, window.location.pathname);
+        document.getElementById("pageTitle").innerText = SITE_NAME;
+        document.getElementById("unlockView").style.display = "none";
+        document.getElementById("homeView").style.display = "block";
+        renderGrid();
+      };
+
+      window.startUnlock = function() {
+        if (unlockRunning) return;
+        unlockRunning = true;
+
+        document.getElementById("unlockBtn").style.display = "none";
+        document.getElementById("waitBox").style.display = "block";
+
+        var sec = 15;
+        document.getElementById("secText").innerText = sec;
+        document.getElementById("progressBar").style.width = "6.6%";
+
+        timerInterval = setInterval(function() {
+          sec--;
+          document.getElementById("secText").innerText = sec;
+          document.getElementById("progressBar").style.width = ((15 - sec) / 15) * 100 + "%";
+
+          if (sec <= 0) {
+            clearInterval(timerInterval);
+            document.getElementById("waitBox").style.display = "none";
+            document.getElementById("doneBox").style.display = "block";
+          }
+        }, 1000);
+      };
+
+      function renderGrid() {
+        var q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+        var filtered = q
+          ? allItems.filter(function(it) { return it.title.toLowerCase().indexOf(q) !== -1; })
+          : allItems;
+
+        var sliceList = q ? filtered : filtered.slice(0, visibleCount);
+        var grid = document.getElementById("postGrid");
+        var status = document.getElementById("statusMsg");
+        var loadMoreBtn = document.getElementById("loadMoreBtn");
+
+        grid.innerHTML = "";
+        if (sliceList.length === 0) {
+          if (allItems.length === 0) {
+            status.innerText = feedErrors.length
+              ? "ফিড লোড করা যায়নি: " + feedErrors.join(" | ")
+              : "কোনো ভিডিও পাওয়া যায়নি।";
+          } else {
+            status.innerText = "সার্চের সাথে মিলে এমন কোনো ভিডিও নেই।";
+          }
+          status.style.display = "block";
+          loadMoreBtn.style.display = "none";
+          return;
+        }
+
+        status.style.display = "none";
+        sliceList.forEach(function(item) {
+          var card = document.createElement("article");
+          card.className = "card";
+          card.onclick = function() { openUnlock(item); };
+          card.innerHTML =
+            '<div class="thumb-box">' +
+              '<img src="' + item.thumb + '" alt="' + item.title.replace(/"/g, "&quot;") + '" loading="lazy" />' +
+              '<span class="play-pill">▶ WATCH</span>' +
+            '</div>' +
+            '<div class="card-body">' +
+              '<h3 class="card-title">' + item.title + '</h3>' +
+            '</div>';
+          grid.appendChild(card);
+        });
+
+        loadMoreBtn.style.display = (!q && visibleCount < filtered.length) ? "inline-block" : "none";
+      }
+
+      window.loadMoreItems = function() {
+        visibleCount += 12;
+        renderGrid();
+      };
+
+      window.filterPosts = function() {
+        renderGrid();
+      };
+
+      var params = new URLSearchParams(window.location.search);
+      var qTitle = params.get("title");
+      var qThumb = params.get("thumb");
+      var qLink = params.get("link");
+
+      if (qTitle || qLink) {
+        openUnlock({
+          title: qTitle || "HD Video Stream",
+          thumb: qThumb || DEFAULT_THUMB,
+          link: qLink || "https://example.com"
+        });
+      }
+
+      var seen = {};
+      var pending = BLOGS.length;
+
+      function onFeedDone() {
+        pending--;
+        if (pending <= 0 && document.getElementById("homeView").style.display !== "none") {
+          renderGrid();
+        }
+      }
+
+      function injectJsonpScripts() {
+        var target = document.body || document.head || document.documentElement;
+        if (!target) return;
+
+        BLOGS.forEach(function(baseUrl, idx) {
+          var cbName = "vlhFeedCb_" + idx + "_" + Date.now();
+          window[cbName] = function(data) {
+            try {
+              var entries = (data && data.feed && data.feed.entry) ? data.feed.entry : [];
+              entries.forEach(function(entry) {
+                var title = ((entry.title && entry.title.$t) || "Video Post").replace(/\s+/g, " ").trim();
+                var pub = (entry.published && entry.published.$t) || "";
+                var key = title + "__" + pub;
+                if (seen[key]) return;
+                seen[key] = true;
+
+                var html = (entry.content && entry.content.$t) || (entry.summary && entry.summary.$t) || "";
+                allItems.push({
+                  title: title,
+                  thumb: extractThumb(html, entry),
+                  link: extractDest(html, entry)
+                });
+              });
+            } catch (e) {
+              feedErrors.push("Parse error (" + baseUrl + ")");
+            }
+            try { delete window[cbName]; } catch (e) {}
+            onFeedDone();
+          };
+
+          var s = document.createElement("script");
+          s.src = baseUrl.replace(/\/+$/, "") + "/feeds/posts/default?alt=json-in-script&max-results=20&callback=" + cbName;
+          s.onerror = function() {
+            feedErrors.push("Blocked/Failed: " + baseUrl);
+            try { delete window[cbName]; } catch (e) {}
+            onFeedDone();
+          };
+          target.appendChild(s);
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", injectJsonpScripts);
+      } else {
+        injectJsonpScripts();
+      }
+    })();
+  </script>
+</body>
+</html>
