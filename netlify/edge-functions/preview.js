@@ -31,8 +31,10 @@ export default async (request, context) => {
 
   if (b && p && BLOGS[b]) {
     try {
-      const feedUrl = `${BLOGS[b]}/feeds/posts/default/${encodeURIComponent(p)}?alt=json`;
-      const res = await fetch(feedUrl);
+      const feedUrl = `${BLOGS[b]}/feeds/posts/default/${encodeURIComponent(p)}?alt=json&_=${Date.now()}`;
+      const res = await fetch(feedUrl, {
+        headers: { "Cache-Control": "no-cache" }
+      });
       if (res.ok) {
         const data = await res.json();
         const entry = data && data.entry;
