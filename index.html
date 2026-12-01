@@ -646,7 +646,7 @@
             try { delete window[singleCb]; } catch (e) {}
           };
           var singleScript = document.createElement("script");
-          singleScript.src = targetBlog.replace(/\/+$/, "") + "/feeds/posts/default/" + encodeURIComponent(qP) + "?alt=json-in-script&callback=" + singleCb;
+          singleScript.src = targetBlog.replace(/\/+$/, "") + "/feeds/posts/default/" + encodeURIComponent(qP) + "?alt=json-in-script&_=" + Date.now() + "&callback=" + singleCb;
           (document.body || document.head || document.documentElement).appendChild(singleScript);
         }
       } else if (qTitle || qLink) {
@@ -662,8 +662,13 @@
 
       function onFeedDone() {
         pending--;
-        if (pending <= 0 && document.getElementById("homeView").style.display !== "none") {
-          renderGrid();
+        if (pending <= 0) {
+          allItems.sort(function(a, b) {
+            return (b.ts || 0) - (a.ts || 0);
+          });
+          if (document.getElementById("homeView").style.display !== "none") {
+            renderGrid();
+          }
         }
       }
 
@@ -680,14 +685,16 @@
               entries.forEach(function(entry) {
                 var title = ((entry.title && entry.title.$t) || "Video Post").replace(/\s+/g, " ").trim();
                 var pub = (entry.published && entry.published.$t) || "";
-                var key = title + "__" + pub;
+                var postId = extractPostId(entry);
+                var key = bNum + "_" + (postId || (title + "__" + pub));
                 if (seen[key]) return;
                 seen[key] = true;
 
                 var html = (entry.content && entry.content.$t) || (entry.summary && entry.summary.$t) || "";
                 allItems.push({
                   b: bNum,
-                  p: extractPostId(entry),
+                  p: postId,
+                  ts: pub ? Date.parse(pub) : 0,
                   title: title,
                   thumb: extractThumb(html, entry),
                   link: extractDest(html, entry)
@@ -701,7 +708,7 @@
           };
 
           var s = document.createElement("script");
-          s.src = baseUrl.replace(/\/+$/, "") + "/feeds/posts/default?alt=json-in-script&max-results=20&callback=" + cbName;
+          s.src = baseUrl.replace(/\/+$/, "") + "/feeds/posts/default?alt=json-in-script&orderby=published&max-results=150&_=" + Date.now() + "&callback=" + cbName;
           s.onerror = function() {
             feedErrors.push("Blocked/Failed: " + baseUrl);
             try { delete window[cbName]; } catch (e) {}
