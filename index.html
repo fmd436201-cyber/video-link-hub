@@ -224,12 +224,12 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      opacity: 0.84;
+      opacity: 0.92;
     }
     .preview-overlay {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle, rgba(0,0,0,0.08) 25%, rgba(0,0,0,0.72) 100%);
+      background: radial-gradient(circle, rgba(0,0,0,0.05) 30%, rgba(0,0,0,0.65) 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -361,7 +361,7 @@
     <!-- Homepage View -->
     <div id="homeView">
       <div class="section-bar">
-        <h1 class="section-title">সব ভিডিও এক জায়গায়</h1>
+        <h1 class="section-title">সব ভিডিও এক জায়গায়</h1>
       </div>
       <div class="post-grid" id="postGrid"></div>
       <div class="status-msg" id="statusMsg">ভিডিও লোড হচ্ছে...</div>
@@ -460,13 +460,31 @@
       var unlockRunning = false;
       var feedErrors = [];
 
+      function extractPostId(entry) {
+        var raw = (entry && entry.id && entry.id.$t) || "";
+        var m = raw.match(/post-(\d+)/);
+        return m ? m[1] : "";
+      }
+
+      function upgradeBloggerImg(url) {
+        if (!url) return DEFAULT_THUMB;
+        return url
+          .replace(/\/s\d+(-c)?\//, "/s1600/")
+          .replace(/\/w\d+-h\d+[^\/]*\//, "/s1600/")
+          .replace(/\/w\d+\//, "/s1600/")
+          .replace(/=s\d+(-c)?$/, "=s1600")
+          .replace(/=w\d+-h\d+[^&]*$/, "=s1600");
+      }
+
       function extractThumb(html, entry) {
-        if (entry && entry.media$thumbnail && entry.media$thumbnail.url) {
-          return entry.media$thumbnail.url.replace(/\/s\d+(-c)?\//, "/w640/");
-        }
         var m = html.match(/<img[^>]+src=['"]([^'"]+)['"]/i);
-        if (!m) return DEFAULT_THUMB;
-        return m[1].replace(/\/s\d+(-c)?\//, "/w640/").replace(/\/w\d+-h\d+[^\/]*\//, "/w640/");
+        if (m && m[1]) {
+          return upgradeBloggerImg(m[1]);
+        }
+        if (entry && entry.media$thumbnail && entry.media$thumbnail.url) {
+          return upgradeBloggerImg(entry.media$thumbnail.url);
+        }
+        return DEFAULT_THUMB;
       }
 
       function extractDest(html, entry) {
@@ -488,11 +506,15 @@
         if (timerInterval) clearInterval(timerInterval);
         unlockRunning = false;
 
+        if (item.b && item.p) {
+          window.history.replaceState({}, document.title, "?b=" + encodeURIComponent(item.b) + "&p=" + encodeURIComponent(item.p));
+        }
+
         document.getElementById("homeView").style.display = "none";
         document.getElementById("unlockView").style.display = "block";
         document.getElementById("pageTitle").innerText = item.title + " - " + SITE_NAME;
         document.getElementById("videoTitle").innerText = item.title;
-        document.getElementById("thumbImg").src = item.thumb;
+        document.getElementById("thumbImg").src = upgradeBloggerImg(item.thumb);
         document.getElementById("finalLink").href = item.link;
 
         document.getElementById("unlockBtn").style.display = "inline-block";
@@ -550,8 +572,8 @@
         if (sliceList.length === 0) {
           if (allItems.length === 0) {
             status.innerText = feedErrors.length
-              ? "ফিড লোড করা যায়নি: " + feedErrors.join(" | ")
-              : "কোনো ভিডিও পাওয়া যায়নি।";
+              ? "ফিড লোড করা যায়নি: " + feedErrors.join(" | ")
+              : "কোনো ভিডিও পাওয়া যায়নি।";
           } else {
             status.innerText = "সার্চের সাথে মিলে এমন কোনো ভিডিও নেই।";
           }
@@ -589,11 +611,45 @@
       };
 
       var params = new URLSearchParams(window.location.search);
+      var qB = params.get("b");
+      var qP = params.get("p");
       var qTitle = params.get("title");
       var qThumb = params.get("thumb");
       var qLink = params.get("link");
 
-      if (qTitle || qLink) {
+      if (qB && qP) {
+        var blogIndex = parseInt(qB, 10) - 1;
+        var targetBlog = BLOGS[blogIndex];
+        openUnlock({
+          title: "লোড হচ্ছে...",
+          thumb: DEFAULT_THUMB,
+          link: "#"
+        });
+
+        if (targetBlog) {
+          var singleCb = "vlhSingleCb_" + Date.now();
+          window[singleCb] = function(data) {
+            try {
+              var entry = data && data.entry;
+              if (entry) {
+                var title = ((entry.title && entry.title.$t) || "HD Video Stream").replace(/\s+/g, " ").trim();
+                var html = (entry.content && entry.content.$t) || (entry.summary && entry.summary.$t) || "";
+                openUnlock({
+                  b: qB,
+                  p: qP,
+                  title: title,
+                  thumb: extractThumb(html, entry),
+                  link: extractDest(html, entry)
+                });
+              }
+            } catch (e) {}
+            try { delete window[singleCb]; } catch (e) {}
+          };
+          var singleScript = document.createElement("script");
+          singleScript.src = targetBlog.replace(/\/+$/, "") + "/feeds/posts/default/" + encodeURIComponent(qP) + "?alt=json-in-script&callback=" + singleCb;
+          (document.body || document.head || document.documentElement).appendChild(singleScript);
+        }
+      } else if (qTitle || qLink) {
         openUnlock({
           title: qTitle || "HD Video Stream",
           thumb: qThumb || DEFAULT_THUMB,
@@ -616,6 +672,7 @@
         if (!target) return;
 
         BLOGS.forEach(function(baseUrl, idx) {
+          var bNum = String(idx + 1);
           var cbName = "vlhFeedCb_" + idx + "_" + Date.now();
           window[cbName] = function(data) {
             try {
@@ -629,6 +686,8 @@
 
                 var html = (entry.content && entry.content.$t) || (entry.summary && entry.summary.$t) || "";
                 allItems.push({
+                  b: bNum,
+                  p: extractPostId(entry),
                   title: title,
                   thumb: extractThumb(html, entry),
                   link: extractDest(html, entry)
