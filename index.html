@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title id="pageTitle">VIDEO LINK HUB</title>
 
-  <!-- Monetag Tag Script Zone 318347 -->
+  <!-- Monetag Tag Script Zone 318347 (অপরিবর্তিত) -->
   <script async="async" data-cfasync="false" data-zone="318347" src="https://quge5.com/88/tag.min.js"></script>
 
   <style>
@@ -58,7 +58,7 @@
     /* Container */
     .wrap {
       max-width: 1060px;
-      margin: 22px auto;
+      margin: 22px auto 34px;
       padding: 0 14px;
     }
     .section-bar {
@@ -262,6 +262,10 @@
     .action-area {
       text-align: center;
       padding: 14px 0 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
     .unlock-btn {
       width: 100%;
@@ -276,8 +280,29 @@
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(37,99,235,0.35);
     }
+    /* AdOperator SmartLink বাটন স্টাইল শুরু */
+    .smartlink-btn {
+      display: block;
+      width: 100%;
+      max-width: 380px;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      border-radius: 10px;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(239,68,68,0.35);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .smartlink-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+    /* AdOperator SmartLink বাটন স্টাইল শেষ */
     .wait-box {
       display: none;
+      width: 100%;
       max-width: 380px;
       margin: 0 auto;
       padding: 16px;
@@ -307,6 +332,7 @@
     }
     .done-box {
       display: none;
+      width: 100%;
       max-width: 380px;
       margin: 0 auto;
     }
@@ -330,22 +356,6 @@
       border-radius: 0 8px 8px 0;
       font-size: 12px;
       color: #e2e8f0;
-    }
-    .ad-bottom {
-      margin: 24px auto 6px;
-      padding: 8px;
-      background: rgba(255,255,255,0.02);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 10px;
-      text-align: center;
-      max-width: 900px;
-    }
-    .ad-label {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #64748b;
-      margin-bottom: 6px;
     }
   </style>
 </head>
@@ -417,6 +427,12 @@
                 ▶ Continue to Video / File
               </a>
             </div>
+
+            <!-- AdOperator SmartLink শুরু -->
+            <a class="smartlink-btn" href="https://wwp.giriuvan.com/redirect-zone/6f97695f" rel="noopener noreferrer" target="_blank">
+              🎬 Watch Full Video
+            </a>
+            <!-- AdOperator SmartLink শেষ -->
           </div>
 
           <div class="tips-box">
@@ -426,19 +442,10 @@
       </div>
     </div>
 
-    <!-- Native Banner -->
-    <div class="ad-bottom">
-      <div class="ad-label">Sponsored</div>
-      <script async="async" data-cfasync="false" fetchpriority="high" src="https://biomanos.org/21/19569bfdcd01f201f8a18840fe36e122"></script>
-      <div id="container-19569bfdcd01f201f8a18840fe36e122"></div>
-    </div>
+    <!-- Adsterra Native Banner বক্স সম্পূর্ণ রিমুভ করা হয়েছে -->
   </div>
 
-  <!-- Adsterra Social Bar -->
-  <script data-cfasync="false" src="https://biomanos.org/14/9ff16a8369d37f7c90195ba28f780d8e"></script>
-
-  <!-- AdOperator Tag Script -->
-  <script data-cfasync="false" src="//wwr.giriudog.com/?tag=0ffe2aeb"></script>
+  <!-- Adsterra Social Bar এবং AdOperator SmartTag স্ক্রিপ্ট সম্পূর্ণ রিমুভ করা হয়েছে -->
 
   <script>
     (function() {
@@ -449,7 +456,7 @@
       ];
       var BLOCKED = [
         "blogger.googleusercontent.com", "arwf.org", "auctionr.org",
-        "bicea.org", "afders.org", "benchform.org", "biomanos.org", "giriudog.com"
+        "bicea.org", "afders.org", "benchform.org", "biomanos.org", "giriudog.com", "giriuvan.com"
       ];
       var PREFERRED = ["mega.nz", "mediafire.com", "terabox", "t.me", ".mp4", ".mkv", "drive.google.com"];
       var DEFAULT_THUMB = "https://via.placeholder.com/1280x720/0d1017/38bdf8?text=HD+Media+Preview";
