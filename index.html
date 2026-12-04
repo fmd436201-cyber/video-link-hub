@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title id="pageTitle">VIDEO LINK HUB</title>
 
-  <!-- Monetag Tag Script Zone 318347 (অপরিবর্তিত) -->
+  <!-- Monetag Tag Script Zone 318347 (রানিং রাখা হয়েছে) -->
   <script async="async" data-cfasync="false" data-zone="318347" src="https://quge5.com/88/tag.min.js"></script>
 
   <style>
@@ -260,7 +260,7 @@
       color: #cbd5e1;
     }
 
-    /* নতুন ৩টি ভিডিও বাটন ও নোটিশ ডিজাইন শুরু */
+    /* ৩টি ভিডিও বাটন ও নোটিশ ডিজাইন */
     .multi-btn-section {
       margin-top: 18px;
       text-align: center;
@@ -406,7 +406,6 @@
       from { opacity: 0; transform: translateY(-4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    /* নতুন ৩টি ভিডিও বাটন ও নোটিশ ডিজাইন শেষ */
   </style>
 </head>
 <body>
@@ -458,7 +457,7 @@
             <span>📱 Mobile Optimized</span>
           </div>
 
-          <!-- নতুন ৩টি ভিডিও বাটন ও নোটিশ সেকশন শুরু -->
+          <!-- ৩টি ভিডিও বাটন ও নোটিশ সেকশন -->
           <div class="multi-btn-section">
             <div class="dl-header-badge">
               <span class="dl-icon-box">↓</span>
@@ -486,7 +485,7 @@
               </button>
             </div>
 
-            <!-- ভিডিও ডিলিট হলে ৩য় ক্লিকে এই রিপোর্ট বক্স দেখাবে -->
+            <!-- ভিডিও ডিলিট হলে রিপোর্ট বক্স -->
             <div class="deleted-report-box" id="deletedReportBox">
               <div>⚠️ ভিডিওটা সাইট থেকে ডিলিট হয়ে গেছে, এডমিনকে রিপোর্ট করুন</div>
               <a class="tg-report-btn" href="https://t.me/NAIME_654" rel="noopener noreferrer" target="_blank">
@@ -498,7 +497,6 @@
               উপরে ৩ টা লিংক দেওয়া আছে, মাঝে মাঝে Server এর সমস্যার জন্য একটা লিংক কাজ করে না, তাই লিংক কাজ না করলে সব কয়টা লিংক ট্রাই করেন। যে কোনো একটা অবশ্যই কাজ করবে
             </div>
           </div>
-          <!-- নতুন ৩টি ভিডিও বাটন ও নোটিশ সেকশন শেষ -->
         </div>
       </div>
     </div>
@@ -512,11 +510,11 @@
         "https://8kvideobd.blogspot.com"
       ];
 
-      /* অ্যাড লিংকসমূহ (AdOperator আগেরটা + Adsterra নতুনটা) */
+      /* ২টি অ্যাড নেটওয়ার্কের স্মার্টলিংক */
       var AD_OPERATOR_LINK = "https://wwp.giriuvan.com/redirect-zone/6f97695f";
       var ADSTERRA_LINK = "https://auctionr.org/4/fa139ac271f2f7315c5c5b84da52b503";
 
-      /* সোর্স ব্লগারসহ ব্লকড ডোমেইন লিস্ট (যাতে কখনো মেইন সোর্সে না যায়) */
+      /* সোর্স ব্লগারসহ ব্লকড ডোমেইন লিস্ট (যাতে কখনো মেইন সোর্সে না যায়) */
       var BLOCKED = [
         "blogspot.com", "blogger.com", "blogger.googleusercontent.com",
         "arwf.org", "auctionr.org", "bicea.org", "afders.org",
@@ -529,10 +527,42 @@
       var visibleCount = 12;
       var feedErrors = [];
 
-      /* বর্তমান ওপেন থাকা পোস্টের বাটন লিংক ও ক্লিক কাউন্ট */
-      var currentButtonLinks = [AD_OPERATOR_LINK, ADSTERRA_LINK, AD_OPERATOR_LINK];
-      var currentHasRealVideo = false;
-      var missingVideoClickCount = 0;
+      /* বর্তমান ওপেন থাকা পোস্টের তথ্য */
+      var currentRealVideoLink = "";
+      var currentAdSlots = ["adop", "adst", "adop"];
+
+      /* Daily Frequency Capping (প্রতি নেটওয়ার্কে দিনে ১টি ইউনিক ক্লিক) শুরু */
+      var STORAGE_KEY = "vlh_daily_ad_cap_v1";
+
+      function getTodayStr() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function getDailyAdState() {
+        var today = getTodayStr();
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.date === today) {
+              return {
+                date: today,
+                adopClicked: Boolean(parsed.adopClicked),
+                adstClicked: Boolean(parsed.adstClicked)
+              };
+            }
+          }
+        } catch (e) {}
+        return { date: today, adopClicked: false, adstClicked: false };
+      }
+
+      function saveDailyAdState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+      /* Daily Frequency Capping শেষ */
 
       function extractPostId(entry) {
         var raw = (entry && entry.id && entry.id.$t) || "";
@@ -566,7 +596,6 @@
         return BLOCKED.some(function(b) { return low.indexOf(b) !== -1; });
       }
 
-      /* আসল ভিডিও লিংক বের করা; না থাকলে খালি স্ট্রিং "" রিটার্ন করবে (কখনো ব্লগার লিংক নেবে না) */
       function extractDest(html) {
         var matches = html.match(/href=['"](https?:\/\/[^'"]+)['"]/gi) || [];
         var urls = matches.map(function(x) { return x.slice(6, -1).trim(); })
@@ -581,16 +610,13 @@
         return "";
       }
 
-      /* পোস্টভেদে আলাদা বাটনে র‍্যান্ডমলি ১টি আসল ভিডিও + ২টি অ্যাড লিংক সেট করা */
+      /* পোস্টভেদে আলাদা বাটনে র‍্যান্ডম স্লট অ্যাসাইন করা */
       function setupRandomButtonsForPost(item) {
-        missingVideoClickCount = 0;
         var reportBox = document.getElementById("deletedReportBox");
         if (reportBox) reportBox.style.display = "none";
 
-        var realLink = (item.link && !isBlockedUrl(item.link) && item.link !== "#") ? item.link : "";
-        currentHasRealVideo = Boolean(realLink);
+        currentRealVideoLink = (item.link && !isBlockedUrl(item.link) && item.link !== "#") ? item.link : "";
 
-        /* পোস্টের আইডি/টাইটেল থেকে সিড তৈরি যাতে একেক পোস্টে একেক বাটন সিলেক্ট হয় */
         var seedStr = (item.b || "") + "_" + (item.p || item.title || Math.random());
         var hash = 0;
         for (var i = 0; i < seedStr.length; i++) {
@@ -600,39 +626,56 @@
         var realSlot = Math.abs(hash + Math.floor(Math.random() * 3)) % 3;
         var swapAds = (Math.abs(hash) % 2) === 1;
 
-        var ad1 = swapAds ? AD_OPERATOR_LINK : ADSTERRA_LINK;
-        var ad2 = swapAds ? ADSTERRA_LINK : AD_OPERATOR_LINK;
-
-        if (currentHasRealVideo) {
-          var links = ["", "", ""];
-          links[realSlot] = realLink;
-          var adQueue = [ad1, ad2];
-          for (var j = 0; j < 3; j++) {
-            if (j !== realSlot) {
-              links[j] = adQueue.shift();
-            }
+        var slots = ["", "", ""];
+        slots[realSlot] = "real";
+        var adOrder = swapAds ? ["adop", "adst"] : ["adst", "adop"];
+        for (var j = 0; j < 3; j++) {
+          if (j !== realSlot) {
+            slots[j] = adOrder.shift();
           }
-          currentButtonLinks = links;
-        } else {
-          /* ভিডিও লিংক না থাকলে সব বাটনে অ্যাড লিংক থাকবে, মেইন সোর্সে যাবে না */
-          currentButtonLinks = [ad1, ad2, ad1];
         }
+        currentAdSlots = slots;
       }
 
-      /* ৩টি বাটনের ক্লিক হ্যান্ডলার */
+      /* ৩টি বাটনের ক্লিক হ্যান্ডলার (AdOperator দৈনিক ১ বার + Adsterra দৈনিক ১ বার + বাকি সব আসল ভিডিও) */
       window.handleWatchClick = function(btnIndex) {
-        if (currentHasRealVideo) {
-          var targetUrl = currentButtonLinks[btnIndex] || AD_OPERATOR_LINK;
-          window.open(targetUrl, "_blank", "noopener,noreferrer");
+        var state = getDailyAdState();
+        var clickedType = currentAdSlots[btnIndex] || "adop";
+
+        /* ১. ইউজার যে বাটনে ক্লিক করেছে সেটি AdOperator স্লট হলে এবং আজ এখনো AdOperator ক্লিক না হলে */
+        if (clickedType === "adop" && !state.adopClicked) {
+          state.adopClicked = true;
+          saveDailyAdState(state);
+          window.open(AD_OPERATOR_LINK, "_blank", "noopener,noreferrer");
           return;
         }
 
-        /* সোর্স সাইটে ভিডিও লিংক না থাকলে: ১ম ও ২য় ক্লিকে ২টি অ্যাড, ৩য় ক্লিকে রিপোর্ট নোট */
-        missingVideoClickCount++;
-        if (missingVideoClickCount === 1) {
-          window.open(AD_OPERATOR_LINK, "_blank", "noopener,noreferrer");
-        } else if (missingVideoClickCount === 2) {
+        /* ২. ইউজার যে বাটনে ক্লিক করেছে সেটি Adsterra স্লট হলে এবং আজ এখনো Adsterra ক্লিক না হলে */
+        if (clickedType === "adst" && !state.adstClicked) {
+          state.adstClicked = true;
+          saveDailyAdState(state);
           window.open(ADSTERRA_LINK, "_blank", "noopener,noreferrer");
+          return;
+        }
+
+        /* ৩. ওই বাটনের নেটওয়ার্কের দৈনিক ১টি ক্লিক শেষ হয়ে গেলে বা আসল বাটন হলে, অন্য নেটওয়ার্ক বাকি থাকলে সেটি দিবে নতুবা সরাসরি ভিডিও */
+        if (!state.adopClicked) {
+          state.adopClicked = true;
+          saveDailyAdState(state);
+          window.open(AD_OPERATOR_LINK, "_blank", "noopener,noreferrer");
+          return;
+        }
+
+        if (!state.adstClicked) {
+          state.adstClicked = true;
+          saveDailyAdState(state);
+          window.open(ADSTERRA_LINK, "_blank", "noopener,noreferrer");
+          return;
+        }
+
+        /* ৪. ২ নেটওয়ার্কে আজকের ২টি ইউনিক ক্লিক সম্পন্ন! এখন সরাসরি আসল ভিডিও ওপেন হবে */
+        if (currentRealVideoLink) {
+          window.open(currentRealVideoLink, "_blank", "noopener,noreferrer");
         } else {
           var reportBox = document.getElementById("deletedReportBox");
           if (reportBox) {
