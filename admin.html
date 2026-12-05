@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - VIDEO LINK HUB</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #090c12;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* Login Card */
+    .login-wrap {
+      max-width: 400px;
+      margin: 70px auto;
+      background: #131826;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .login-wrap h1 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .login-wrap h1 span { color: #ef4444; }
+    .login-wrap p { font-size: 13px; color: #94a3b8; margin-bottom: 18px; }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #131826;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 14px 18px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+    .brand { font-size: 18px; font-weight: 800; }
+    .brand span { color: #ef4444; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 18px;
+      padding-bottom: 4px;
+    }
+    .tab-btn {
+      background: #131826;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #cbd5e1;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Cards & Forms */
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: #131826;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding-bottom: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    input[type="text"], input[type="password"], input[type="url"], input[type="number"], textarea, select {
+      width: 100%;
+      background: #0b0f19;
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: #38bdf8; }
+    textarea { min-height: 70px; resize: vertical; }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #0b0f19;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: #22c55e; cursor: pointer; }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+    .btn-success { background: linear-gradient(135deg, #16a34a, #22c55e); }
+    .btn-danger { background: #dc2626; }
+    .btn-ghost { background: #1e293b; border: 1px solid rgba(255,255,255,0.12); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+    /* Manual Videos Table */
+    .video-list { display: flex; flex-direction: column; gap: 10px; }
+    .video-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #0b0f19;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 12px;
+      border-radius: 10px;
+      flex-wrap: wrap;
+    }
+    .video-item-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
+    .video-item-info img {
+      width: 64px;
+      height: 38px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #1e293b;
+    }
+    .video-item-title { font-size: 13px; font-weight: 700; color: #f1f5f9; }
+    .video-item-link { font-size: 11px; color: #38bdf8; word-break: break-all; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #16a34a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      display: none;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div class="login-wrap" id="loginView">
+    <h1>VIDEO LINK <span>HUB</span></h1>
+    <p>Admin Panel লগইন করুন</p>
+    <div class="field">
+      <input type="password" id="loginPass" placeholder="Admin Password দিন..." onkeydown="if(event.key==='Enter') doLogin()" />
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="doLogin()" type="button">🔓 Login</button>
+    <p id="loginErr" style="color:#f87171; margin-top:10px; font-size:12px;"></p>
+  </div>
+
+  <!-- Dashboard Screen -->
+  <div class="container" id="dashView" style="display:none;">
+    <div class="topbar">
+      <div class="brand">VIDEO LINK <span>HUB</span> — Admin</div>
+      <div class="top-actions">
+        <a class="btn btn-ghost btn-sm" href="/" target="_blank">🌐 Live Site দেখুন</a>
+        <button class="btn btn-danger btn-sm" onclick="doLogout()" type="button">Logout</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('adsTab', this)" type="button">💰 Ads & SmartLinks</button>
+      <button class="tab-btn" onclick="switchTab('videosTab', this)" type="button">🎬 Manual Videos</button>
+      <button class="tab-btn" onclick="switchTab('sourcesTab', this)" type="button">📡 Auto Sources</button>
+      <button class="tab-btn" onclick="switchTab('textsTab', this)" type="button">📝 Notices & Security</button>
+    </div>
+
+    <!-- TAB 1: ADS -->
+    <div class="panel active" id="adsTab">
+      <div class="card">
+        <h2>১. SmartLink ও বাটন বিজ্ঞাপন সেটিংস</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>AdOperator SmartLink URL</label>
+            <input type="url" id="adOperatorUrl" placeholder="https://wwp.giriuvan.com/redirect-zone/..." />
+          </div>
+          <div class="field">
+            <label>Adsterra SmartLink URL</label>
+            <input type="url" id="adsterraUrl" placeholder="https://auctionr.org/4/..." />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>৩য় অ্যাড নেটওয়ার্ক SmartLink (ঐচ্ছিক - যেমন HilltopAds / Clickadu)</label>
+            <input type="url" id="thirdAdUrl" placeholder="ফাঁকা রাখলে শুধু ২টি নেটওয়ার্ক চলবে" />
+          </div>
+          <div class="field">
+            <label>প্রতি নেটওয়ার্কে দৈনিক ক্লিক লিমিট (Frequency Capping)</label>
+            <select id="dailyCapMode">
+              <option value="1">প্রতি নেটওয়ার্কে দিনে ১টি ইউনিক ক্লিক (Recommended)</option>
+              <option value="2">প্রতি নেটওয়ার্কে দিনে ২টি ক্লিক</option>
+              <option value="0">আনলিমিটেড (কোনো লিমিট নেই)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>২. Monetag MultiTag (ব্যাকগ্রাউন্ড স্ক্রিপ্ট)</h2>
+        <div class="switch-row">
+          <span>Monetag MultiTag চালু রাখুন</span>
+          <input type="checkbox" id="monetagEnabled" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Monetag Zone ID</label>
+            <input type="text" id="monetagZone" placeholder="318347" />
+          </div>
+          <div class="field">
+            <label>Monetag Script SRC</label>
+            <input type="url" id="monetagSrc" placeholder="https://quge5.com/88/tag.min.js" />
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-success" onclick="saveSettings()" type="button">💾 Save Ads Settings</button>
+    </div>
+
+    <!-- TAB 2: MANUAL VIDEOS -->
+    <div class="panel" id="videosTab">
+      <div class="card">
+        <h2>নতুন ভিডিও যোগ করুন (Manual Post)</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>ভিডিও টাইটেল (Title)</label>
+            <input type="text" id="mvTitle" placeholder="ভিডিওর শিরোনাম লিখুন..." />
+          </div>
+          <div class="field">
+            <label>থাম্বনেইল ইমেজ লিংক (Thumbnail URL)</label>
+            <input type="url" id="mvThumb" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="field">
+          <label>আসল ভিডিও / ডাউনলোড লিংক (Video URL)</label>
+          <input type="url" id="mvLink" placeholder="https://mega.nz/... বা https://t.me/..." />
+        </div>
+        <button class="btn btn-primary" onclick="addManualVideo()" type="button">➕ ভিডিও পাবলিশ করুন</button>
+      </div>
+
+      <div class="card">
+        <h2>আপনার যোগ করা ভিডিওসমূহ (<span id="mvCount">0</span>)</h2>
+        <div class="video-list" id="manualVideoList">লোড হচ্ছে...</div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SOURCES -->
+    <div class="panel" id="sourcesTab">
+      <div class="card">
+        <h2>অটোমেটিক সোর্স সাইট কন্ট্রোল</h2>
+        <div class="switch-row">
+          <span>সোর্স #১ (deshiviralbd827.blogspot.com) চালু রাখুন</span>
+          <input type="checkbox" id="src1Enabled" />
+        </div>
+        <div class="field">
+          <label>সোর্স #১ URL</label>
+          <input type="url" id="src1Url" />
+        </div>
+
+        <div class="switch-row" style="margin-top:14px;">
+          <span>সোর্স #২ (8kvideobd.blogspot.com) চালু রাখুন</span>
+          <input type="checkbox" id="src2Enabled" />
+        </div>
+        <div class="field">
+          <label>সোর্স #২ URL</label>
+          <input type="url" id="src2Url" />
+        </div>
+
+        <div class="switch-row" style="margin-top:14px;">
+          <span>সোর্স #৩ (VIDORA Firebase Free Videos) চালু রাখুন</span>
+          <input type="checkbox" id="src3Enabled" />
+        </div>
+        <div class="field">
+          <label>সোর্স #৩ Firebase JSON URL</label>
+          <input type="url" id="src3Url" />
+        </div>
+
+        <button class="btn btn-success" onclick="saveSettings()" type="button">💾 Save Sources</button>
+      </div>
+    </div>
+
+    <!-- TAB 4: TEXTS & SECURITY -->
+    <div class="panel" id="textsTab">
+      <div class="card">
+        <h2>নোটিশ ও টেলিগ্রাম রিপোর্ট সেটিংস</h2>
+        <div class="field">
+          <label>বাটনের ওপরের লাল সতর্কবার্তা</label>
+          <input type="text" id="redWarningText" />
+        </div>
+        <div class="field">
+          <label>বাটনের নিচের হলুদ সার্ভার নোট</label>
+          <textarea id="yellowNoteText"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>ভিডিও ডিলিট হলে রিপোর্ট মেসেজ</label>
+            <input type="text" id="deletedMsgText" />
+          </div>
+          <div class="field">
+            <label>Admin Telegram রিপোর্ট লিংক</label>
+            <input type="url" id="tgReportUrl" placeholder="https://t.me/NAIME_654" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Admin Password পরিবর্তন করুন</h2>
+        <div class="field">
+          <label>নতুন Admin Password (খালি রাখলে আগেরটাই থাকবে)</label>
+          <input type="text" id="newAdminPass" placeholder="নতুন পাসওয়ার্ড লিখুন..." />
+        </div>
+      </div>
+
+      <button class="btn btn-success" onclick="saveSettings()" type="button">💾 Save All Changes</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox">সেভ হয়েছে ✓</div>
+
+  <script>
+    var DB_BASE = "https://video-link-hub-default-rtdb.asia-southeast1.firebasedatabase.app";
+    var DEFAULT_SETTINGS = {
+      adminPass: "admin1234",
+      adOperatorUrl: "https://wwp.giriuvan.com/redirect-zone/6f97695f",
+      adsterraUrl: "https://auctionr.org/4/fa139ac271f2f7315c5c5b84da52b503",
+      thirdAdUrl: "",
+      dailyCapMode: "1",
+      monetagEnabled: true,
+      monetagZone: "318347",
+      monetagSrc: "https://quge5.com/88/tag.min.js",
+      src1Enabled: true,
+      src1Url: "https://deshiviralbd827.blogspot.com",
+      src2Enabled: true,
+      src2Url: "https://8kvideobd.blogspot.com",
+      src3Enabled: true,
+      src3Url: "https://viral-video-b3e0d-default-rtdb.firebaseio.com/movies.json",
+      redWarningText: "লিংক কাজ না করলে ১ মিনিট অপেক্ষা করুন পরে আবার চেষ্টা করুন",
+      yellowNoteText: "উপরে ৩ টা লিংক দেওয়া আছে, মাঝে মাঝে Server এর সমস্যার জন্য একটা লিংক কাজ করে না, তাই লিংক কাজ না করলে সব কয়টা লিংক ট্রাই করেন। যে কোনো একটা অবশ্যই কাজ করবে",
+      deletedMsgText: "⚠️ ভিডিওটা সাইট থেকে ডিলিট হয়ে গেছে, এডমিনকে রিপোর্ট করুন",
+      tgReportUrl: "https://t.me/NAIME_654"
+    };
+
+    var currentSettings = Object.assign({}, DEFAULT_SETTINGS);
+
+    function showToast(msg) {
+      var t = document.getElementById("toastBox");
+      t.innerText = msg;
+      t.style.display = "block";
+      setTimeout(function() { t.style.display = "none"; }, 2600);
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
+      document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function loadSettingsFromDB() {
+      return fetch(DB_BASE + "/hub_settings.json?_=" + Date.now())
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data && typeof data === "object") {
+            currentSettings = Object.assign({}, DEFAULT_SETTINGS, data);
+          }
+          populateForm();
+        })
+        .catch(function() {
+          populateForm();
+        });
+    }
+
+    function populateForm() {
+      document.getElementById("adOperatorUrl").value = currentSettings.adOperatorUrl || "";
+      document.getElementById("adsterraUrl").value = currentSettings.adsterraUrl || "";
+      document.getElementById("thirdAdUrl").value = currentSettings.thirdAdUrl || "";
+      document.getElementById("dailyCapMode").value = String(currentSettings.dailyCapMode || "1");
+      document.getElementById("monetagEnabled").checked = Boolean(currentSettings.monetagEnabled);
+      document.getElementById("monetagZone").value = currentSettings.monetagZone || "318347";
+      document.getElementById("monetagSrc").value = currentSettings.monetagSrc || "https://quge5.com/88/tag.min.js";
+
+      document.getElementById("src1Enabled").checked = Boolean(currentSettings.src1Enabled);
+      document.getElementById("src1Url").value = currentSettings.src1Url || "";
+      document.getElementById("src2Enabled").checked = Boolean(currentSettings.src2Enabled);
+      document.getElementById("src2Url").value = currentSettings.src2Url || "";
+      document.getElementById("src3Enabled").checked = Boolean(currentSettings.src3Enabled);
+      document.getElementById("src3Url").value = currentSettings.src3Url || "";
+
+      document.getElementById("redWarningText").value = currentSettings.redWarningText || "";
+      document.getElementById("yellowNoteText").value = currentSettings.yellowNoteText || "";
+      document.getElementById("deletedMsgText").value = currentSettings.deletedMsgText || "";
+      document.getElementById("tgReportUrl").value = currentSettings.tgReportUrl || "";
+    }
+
+    window.doLogin = function() {
+      var pass = document.getElementById("loginPass").value.trim();
+      var err = document.getElementById("loginErr");
+      err.innerText = "যাচাই হচ্ছে...";
+      loadSettingsFromDB().then(function() {
+        if (pass === (currentSettings.adminPass || "admin1234")) {
+          sessionStorage.setItem("vlh_admin_auth", pass);
+          document.getElementById("loginView").style.display = "none";
+          document.getElementById("dashView").style.display = "block";
+          err.innerText = "";
+          loadManualVideos();
+        } else {
+          err.innerText = "❌ ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।";
+        }
+      });
+    };
+
+    window.doLogout = function() {
+      sessionStorage.removeItem("vlh_admin_auth");
+      location.reload();
+    };
+
+    window.saveSettings = function() {
+      var newPass = document.getElementById("newAdminPass").value.trim();
+      var payload = {
+        adminPass: newPass ? newPass : (currentSettings.adminPass || "admin1234"),
+        adOperatorUrl: document.getElementById("adOperatorUrl").value.trim(),
+        adsterraUrl: document.getElementById("adsterraUrl").value.trim(),
+        thirdAdUrl: document.getElementById("thirdAdUrl").value.trim(),
+        dailyCapMode: document.getElementById("dailyCapMode").value,
+        monetagEnabled: document.getElementById("monetagEnabled").checked,
+        monetagZone: document.getElementById("monetagZone").value.trim(),
+        monetagSrc: document.getElementById("monetagSrc").value.trim(),
+        src1Enabled: document.getElementById("src1Enabled").checked,
+        src1Url: document.getElementById("src1Url").value.trim(),
+        src2Enabled: document.getElementById("src2Enabled").checked,
+        src2Url: document.getElementById("src2Url").value.trim(),
+        src3Enabled: document.getElementById("src3Enabled").checked,
+        src3Url: document.getElementById("src3Url").value.trim(),
+        redWarningText: document.getElementById("redWarningText").value.trim(),
+        yellowNoteText: document.getElementById("yellowNoteText").value.trim(),
+        deletedMsgText: document.getElementById("deletedMsgText").value.trim(),
+        tgReportUrl: document.getElementById("tgReportUrl").value.trim()
+      };
+
+      fetch(DB_BASE + "/hub_settings.json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(function(r) {
+        if (!r.ok) throw new Error("Save failed");
+        currentSettings = payload;
+        if (newPass) {
+          sessionStorage.setItem("vlh_admin_auth", newPass);
+          document.getElementById("newAdminPass").value = "";
+        }
+        showToast("✅ সেটিংস সেভ হয়েছে! লাইভ সাইটে আপডেট হয়ে গেছে।");
+      })
+      .catch(function() {
+        showToast("❌ সেভ হয়নি! Firebase Rules চেক করুন।");
+      });
+    };
+
+    window.addManualVideo = function() {
+      var title = document.getElementById("mvTitle").value.trim();
+      var thumb = document.getElementById("mvThumb").value.trim();
+      var link = document.getElementById("mvLink").value.trim();
+
+      if (!title || !link) {
+        showToast("⚠️ টাইটেল এবং ভিডিও লিংক অবশ্যই দিন!");
+        return;
+      }
+
+      var item = {
+        title: title,
+        thumb: thumb || "https://via.placeholder.com/1280x720/0d1017/38bdf8?text=HD+Media+Preview",
+        link: link,
+        ts: Date.now()
+      };
+
+      fetch(DB_BASE + "/manual_videos.json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item)
+      })
+      .then(function(r) {
+        if (!r.ok) throw new Error("Post failed");
+        document.getElementById("mvTitle").value = "";
+        document.getElementById("mvThumb").value = "";
+        document.getElementById("mvLink").value = "";
+        showToast("✅ ভিডিও যোগ করা হয়েছে!");
+        loadManualVideos();
+      })
+      .catch(function() {
+        showToast("❌ ভিডিও যোগ করা যায়নি!");
+      });
+    };
+
+    window.deleteManualVideo = function(id) {
+      if (!confirm("এই ভিডিওটি ডিলিট করতে চান?")) return;
+      fetch(DB_BASE + "/manual_videos/" + encodeURIComponent(id) + ".json", {
+        method: "DELETE"
+      })
+      .then(function() {
+        showToast("🗑️ ভিডিও ডিলিট হয়েছে");
+        loadManualVideos();
+      });
+    };
+
+    function loadManualVideos() {
+      var listEl = document.getElementById("manualVideoList");
+      fetch(DB_BASE + "/manual_videos.json?_=" + Date.now())
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (!data || typeof data !== "object") {
+            document.getElementById("mvCount").innerText = "0";
+            listEl.innerHTML = "<p style='color:#94a3b8;font-size:13px;'>এখনো কোনো ম্যানুয়াল ভিডিও যোগ করা হয়নি।</p>";
+            return;
+          }
+          var keys = Object.keys(data).reverse();
+          document.getElementById("mvCount").innerText = keys.length;
+          listEl.innerHTML = keys.map(function(k) {
+            var v = data[k];
+            var shareUrl = location.origin + "/?b=0&p=" + encodeURIComponent(k);
+            return '<div class="video-item">' +
+              '<div class="video-item-info">' +
+                '<img src="' + (v.thumb || "") + '" alt="" />' +
+                '<div>' +
+                  '<div class="video-item-title">' + (v.title || "Untitled") + '</div>' +
+                  '<div class="video-item-link">Share: ' + shareUrl + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<button class="btn btn-danger btn-sm" onclick="deleteManualVideo(\'' + k + '\')" type="button">Delete</button>' +
+            '</div>';
+          }).join("");
+        });
+    }
+
+    /* অটো-লগইন চেক */
+    var savedAuth = sessionStorage.getItem("vlh_admin_auth");
+    if (savedAuth) {
+      loadSettingsFromDB().then(function() {
+        if (savedAuth === currentSettings.adminPass) {
+          document.getElementById("loginView").style.display = "none";
+          document.getElementById("dashView").style.display = "block";
+          loadManualVideos();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
