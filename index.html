@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title id="pageTitle">VIDEO LINK HUB</title>
 
-  <!-- Monetag Tag Script Zone 318347 (রানিং রাখা হয়েছে) -->
-  <script async="async" data-cfasync="false" data-zone="318347" src="https://quge5.com/88/tag.min.js"></script>
-
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -73,6 +70,15 @@
       font-size: 16px;
       font-weight: 800;
       color: #f1f5f9;
+    }
+    .total-badge {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
     }
     .back-btn {
       background: #1a2236;
@@ -421,9 +427,10 @@
     <div id="homeView">
       <div class="section-bar">
         <h1 class="section-title">সব ভিডিও এক জায়গায়</h1>
+        <span class="total-badge" id="totalCountBadge" style="display:none;">0 টি ভিডিও</span>
       </div>
       <div class="post-grid" id="postGrid"></div>
-      <div class="status-msg" id="statusMsg">ভিডিও লোড হচ্ছে...</div>
+      <div class="status-msg" id="statusMsg">সব ভিডিও লোড হচ্ছে...</div>
       <div class="load-more-wrap">
         <button class="load-more-btn" id="loadMoreBtn" onclick="loadMoreItems()" style="display:none;" type="button">Load More</button>
       </div>
@@ -464,7 +471,7 @@
               <span class="dl-header-text">DOWNLOAD</span>
             </div>
 
-            <div class="red-warning-strip">
+            <div class="red-warning-strip" id="redWarningEl">
               লিংক কাজ না করলে ১ মিনিট অপেক্ষা করুন পরে আবার চেষ্টা করুন
             </div>
 
@@ -487,13 +494,13 @@
 
             <!-- ভিডিও ডিলিট হলে রিপোর্ট বক্স -->
             <div class="deleted-report-box" id="deletedReportBox">
-              <div>⚠️ ভিডিওটা সাইট থেকে ডিলিট হয়ে গেছে, এডমিনকে রিপোর্ট করুন</div>
-              <a class="tg-report-btn" href="https://t.me/NAIME_654" rel="noopener noreferrer" target="_blank">
-                📩 Admin কে রিপোর্ট করুন (@NAIME_654)
+              <div id="deletedMsgEl">⚠️ ভিডিওটা সাইট থেকে ডিলিট হয়ে গেছে, এডমিনকে রিপোর্ট করুন</div>
+              <a class="tg-report-btn" id="tgReportBtnEl" href="https://t.me/NAIME_654" rel="noopener noreferrer" target="_blank">
+                📩 Admin কে রিপোর্ট করুন
               </a>
             </div>
 
-            <div class="yellow-server-note">
+            <div class="yellow-server-note" id="yellowNoteEl">
               উপরে ৩ টা লিংক দেওয়া আছে, মাঝে মাঝে Server এর সমস্যার জন্য একটা লিংক কাজ করে না, তাই লিংক কাজ না করলে সব কয়টা লিংক ট্রাই করেন। যে কোনো একটা অবশ্যই কাজ করবে
             </div>
           </div>
@@ -505,34 +512,48 @@
   <script>
     (function() {
       var SITE_NAME = "VIDEO LINK HUB";
-      var BLOGS = [
-        "https://deshiviralbd827.blogspot.com",
-        "https://8kvideobd.blogspot.com"
-      ];
+      var ADMIN_DB_BASE = "https://video-link-hub-default-rtdb.asia-southeast1.firebasedatabase.app";
 
-      /* ২টি অ্যাড নেটওয়ার্কের স্মার্টলিংক */
-      var AD_OPERATOR_LINK = "https://wwp.giriuvan.com/redirect-zone/6f97695f";
-      var ADSTERRA_LINK = "https://auctionr.org/4/fa139ac271f2f7315c5c5b84da52b503";
+      /* ডিফল্ট কনফিগ (Admin Panel থেকে লোড হওয়ার আগ পর্যন্ত বা ব্যাকআপ হিসেবে) */
+      var CFG = {
+        adOperatorUrl: "https://wwp.giriuvan.com/redirect-zone/6f97695f",
+        adsterraUrl: "https://auctionr.org/4/fa139ac271f2f7315c5c5b84da52b503",
+        thirdAdUrl: "",
+        dailyCapMode: 1,
+        monetagEnabled: true,
+        monetagZone: "318347",
+        monetagSrc: "https://quge5.com/88/tag.min.js",
+        src1Enabled: true,
+        src1Url: "https://deshiviralbd827.blogspot.com",
+        src2Enabled: true,
+        src2Url: "https://8kvideobd.blogspot.com",
+        src3Enabled: true,
+        src3Url: "https://viral-video-b3e0d-default-rtdb.firebaseio.com/movies.json",
+        redWarningText: "লিংক কাজ না করলে ১ মিনিট অপেক্ষা করুন পরে আবার চেষ্টা করুন",
+        yellowNoteText: "উপরে ৩ টা লিংক দেওয়া আছে, মাঝে মাঝে Server এর সমস্যার জন্য একটা লিংক কাজ করে না, তাই লিংক কাজ না করলে সব কয়টা লিংক ট্রাই করেন। যে কোনো একটা অবশ্যই কাজ করবে",
+        deletedMsgText: "⚠️ ভিডিওটা সাইট থেকে ডিলিট হয়ে গেছে, এডমিনকে রিপোর্ট করুন",
+        tgReportUrl: "https://t.me/NAIME_654"
+      };
 
-      /* সোর্স ব্লগারসহ ব্লকড ডোমেইন লিস্ট (যাতে কখনো মেইন সোর্সে না যায়) */
       var BLOCKED = [
         "blogspot.com", "blogger.com", "blogger.googleusercontent.com",
         "arwf.org", "auctionr.org", "bicea.org", "afders.org",
         "benchform.org", "biomanos.org", "giriudog.com", "giriuvan.com", "quge5.com"
       ];
-      var PREFERRED = ["mega.nz", "mediafire.com", "terabox", "t.me", ".mp4", ".mkv", "drive.google.com"];
+      var PREFERRED = ["mega.nz", "mediafire.com", "terabox", "t.me", ".mp4", ".mkv", "drive.google.com", "anonmp4"];
       var DEFAULT_THUMB = "https://via.placeholder.com/1280x720/0d1017/38bdf8?text=HD+Media+Preview";
 
       var allItems = [];
       var visibleCount = 12;
       var feedErrors = [];
+      var seen = {};
+      var monetagInjected = false;
 
-      /* বর্তমান ওপেন থাকা পোস্টের তথ্য */
       var currentRealVideoLink = "";
       var currentAdSlots = ["adop", "adst", "adop"];
 
-      /* Daily Frequency Capping (প্রতি নেটওয়ার্কে দিনে ১টি ইউনিক ক্লিক) শুরু */
-      var STORAGE_KEY = "vlh_daily_ad_cap_v1";
+      /* Daily Frequency Capping */
+      var STORAGE_KEY = "vlh_daily_ad_cap_v2";
 
       function getTodayStr() {
         var d = new Date();
@@ -548,13 +569,14 @@
             if (parsed && parsed.date === today) {
               return {
                 date: today,
-                adopClicked: Boolean(parsed.adopClicked),
-                adstClicked: Boolean(parsed.adstClicked)
+                adopCount: Number(parsed.adopCount || 0),
+                adstCount: Number(parsed.adstCount || 0),
+                thirdCount: Number(parsed.thirdCount || 0)
               };
             }
           }
         } catch (e) {}
-        return { date: today, adopClicked: false, adstClicked: false };
+        return { date: today, adopCount: 0, adstCount: 0, thirdCount: 0 };
       }
 
       function saveDailyAdState(state) {
@@ -562,12 +584,64 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {}
       }
-      /* Daily Frequency Capping শেষ */
+
+      function injectMonetagScript() {
+        if (monetagInjected || !CFG.monetagEnabled || !CFG.monetagSrc) return;
+        monetagInjected = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.setAttribute("data-cfasync", "false");
+        if (CFG.monetagZone) s.setAttribute("data-zone", CFG.monetagZone);
+        s.src = CFG.monetagSrc;
+        document.head.appendChild(s);
+      }
+
+      function applyAdminTexts() {
+        var rw = document.getElementById("redWarningEl");
+        var yn = document.getElementById("yellowNoteEl");
+        var dm = document.getElementById("deletedMsgEl");
+        var tg = document.getElementById("tgReportBtnEl");
+        if (rw && CFG.redWarningText) rw.innerText = CFG.redWarningText;
+        if (yn && CFG.yellowNoteText) yn.innerText = CFG.yellowNoteText;
+        if (dm && CFG.deletedMsgText) dm.innerText = CFG.deletedMsgText;
+        if (tg && CFG.tgReportUrl) tg.href = CFG.tgReportUrl;
+      }
 
       function extractPostId(entry) {
         var raw = (entry && entry.id && entry.id.$t) || "";
         var m = raw.match(/post-(\d+)/);
         return m ? m[1] : "";
+      }
+
+      function firebaseIdToTs(id) {
+        var PUSH = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+        var t = 0;
+        if (!id || id.length < 8) return 0;
+        for (var i = 0; i < 8; i++) {
+          var c = PUSH.indexOf(id.charAt(i));
+          if (c < 0) return 0;
+          t = t * 64 + c;
+        }
+        return t;
+      }
+
+      function cleanVidoraVideoUrl(m) {
+        if (!m) return "";
+        var raw = "";
+        if (m.type === "series" && m.episodes) {
+          var eps = Array.isArray(m.episodes) ? m.episodes : Object.keys(m.episodes).map(function(k) { return m.episodes[k]; });
+          var first = eps.find(function(e) { return e && e.video; });
+          raw = first ? first.video : "";
+        } else {
+          raw = m.video || "";
+        }
+        raw = String(raw || "").trim();
+        if (!raw) return "";
+        var iframeMatch = raw.match(/<iframe[^>]+src\s*=\s*["']([^"']+)/i);
+        if (iframeMatch) raw = iframeMatch[1].trim();
+        if (raw.indexOf("//") === 0) raw = "https:" + raw;
+        if (/^(www\.)?(t|telegram)\.(me|dog|org)\//i.test(raw)) raw = "https://" + raw;
+        return raw;
       }
 
       function upgradeBloggerImg(url) {
@@ -582,12 +656,8 @@
 
       function extractThumb(html, entry) {
         var m = html.match(/<img[^>]+src=['"]([^'"]+)['"]/i);
-        if (m && m[1]) {
-          return upgradeBloggerImg(m[1]);
-        }
-        if (entry && entry.media$thumbnail && entry.media$thumbnail.url) {
-          return upgradeBloggerImg(entry.media$thumbnail.url);
-        }
+        if (m && m[1]) return upgradeBloggerImg(m[1]);
+        if (entry && entry.media$thumbnail && entry.media$thumbnail.url) return upgradeBloggerImg(entry.media$thumbnail.url);
         return DEFAULT_THUMB;
       }
 
@@ -606,11 +676,9 @@
         });
         if (pref) return pref;
         if (urls.length > 0) return urls[0];
-
         return "";
       }
 
-      /* পোস্টভেদে আলাদা বাটনে র‍্যান্ডম স্লট অ্যাসাইন করা */
       function setupRandomButtonsForPost(item) {
         var reportBox = document.getElementById("deletedReportBox");
         if (reportBox) reportBox.style.display = "none";
@@ -637,43 +705,54 @@
         currentAdSlots = slots;
       }
 
-      /* ৩টি বাটনের ক্লিক হ্যান্ডলার (AdOperator দৈনিক ১ বার + Adsterra দৈনিক ১ বার + বাকি সব আসল ভিডিও) */
       window.handleWatchClick = function(btnIndex) {
         var state = getDailyAdState();
+        var cap = parseInt(CFG.dailyCapMode, 10);
+        if (isNaN(cap)) cap = 1;
+
         var clickedType = currentAdSlots[btnIndex] || "adop";
 
-        /* ১. ইউজার যে বাটনে ক্লিক করেছে সেটি AdOperator স্লট হলে এবং আজ এখনো AdOperator ক্লিক না হলে */
-        if (clickedType === "adop" && !state.adopClicked) {
-          state.adopClicked = true;
+        function canClickAd(count, url) {
+          if (!url) return false;
+          if (cap === 0) return true;
+          return count < cap;
+        }
+
+        if (clickedType === "adop" && canClickAd(state.adopCount, CFG.adOperatorUrl)) {
+          state.adopCount++;
           saveDailyAdState(state);
-          window.open(AD_OPERATOR_LINK, "_blank", "noopener,noreferrer");
+          window.open(CFG.adOperatorUrl, "_blank", "noopener,noreferrer");
           return;
         }
 
-        /* ২. ইউজার যে বাটনে ক্লিক করেছে সেটি Adsterra স্লট হলে এবং আজ এখনো Adsterra ক্লিক না হলে */
-        if (clickedType === "adst" && !state.adstClicked) {
-          state.adstClicked = true;
+        if (clickedType === "adst" && canClickAd(state.adstCount, CFG.adsterraUrl)) {
+          state.adstCount++;
           saveDailyAdState(state);
-          window.open(ADSTERRA_LINK, "_blank", "noopener,noreferrer");
+          window.open(CFG.adsterraUrl, "_blank", "noopener,noreferrer");
           return;
         }
 
-        /* ৩. ওই বাটনের নেটওয়ার্কের দৈনিক ১টি ক্লিক শেষ হয়ে গেলে বা আসল বাটন হলে, অন্য নেটওয়ার্ক বাকি থাকলে সেটি দিবে নতুবা সরাসরি ভিডিও */
-        if (!state.adopClicked) {
-          state.adopClicked = true;
+        if (canClickAd(state.adopCount, CFG.adOperatorUrl)) {
+          state.adopCount++;
           saveDailyAdState(state);
-          window.open(AD_OPERATOR_LINK, "_blank", "noopener,noreferrer");
+          window.open(CFG.adOperatorUrl, "_blank", "noopener,noreferrer");
           return;
         }
 
-        if (!state.adstClicked) {
-          state.adstClicked = true;
+        if (canClickAd(state.adstCount, CFG.adsterraUrl)) {
+          state.adstCount++;
           saveDailyAdState(state);
-          window.open(ADSTERRA_LINK, "_blank", "noopener,noreferrer");
+          window.open(CFG.adsterraUrl, "_blank", "noopener,noreferrer");
           return;
         }
 
-        /* ৪. ২ নেটওয়ার্কে আজকের ২টি ইউনিক ক্লিক সম্পন্ন! এখন সরাসরি আসল ভিডিও ওপেন হবে */
+        if (canClickAd(state.thirdCount, CFG.thirdAdUrl)) {
+          state.thirdCount++;
+          saveDailyAdState(state);
+          window.open(CFG.thirdAdUrl, "_blank", "noopener,noreferrer");
+          return;
+        }
+
         if (currentRealVideoLink) {
           window.open(currentRealVideoLink, "_blank", "noopener,noreferrer");
         } else {
@@ -686,7 +765,7 @@
       };
 
       function openUnlock(item) {
-        if (item.b && item.p) {
+        if (item.b != null && item.p) {
           window.history.replaceState({}, document.title, "?b=" + encodeURIComponent(item.b) + "&p=" + encodeURIComponent(item.p));
         }
 
@@ -714,6 +793,12 @@
         var filtered = q
           ? allItems.filter(function(it) { return it.title.toLowerCase().indexOf(q) !== -1; })
           : allItems;
+
+        var badge = document.getElementById("totalCountBadge");
+        if (badge && allItems.length > 0) {
+          badge.innerText = filtered.length + " টি ভিডিও";
+          badge.style.display = "inline-block";
+        }
 
         var sliceList = q ? filtered : filtered.slice(0, visibleCount);
         var grid = document.getElementById("postGrid");
@@ -762,118 +847,215 @@
         renderGrid();
       };
 
-      var params = new URLSearchParams(window.location.search);
-      var qB = params.get("b");
-      var qP = params.get("p");
-      var qTitle = params.get("title");
-      var qThumb = params.get("thumb");
-      var qLink = params.get("link");
-
-      if (qB && qP) {
-        var blogIndex = parseInt(qB, 10) - 1;
-        var targetBlog = BLOGS[blogIndex];
-        openUnlock({
-          title: "লোড হচ্ছে...",
-          thumb: DEFAULT_THUMB,
-          link: ""
+      function refreshSortedGrid() {
+        allItems.sort(function(a, b) {
+          return (b.ts || 0) - (a.ts || 0);
         });
+        if (document.getElementById("homeView").style.display !== "none") {
+          renderGrid();
+        }
+      }
 
-        if (targetBlog) {
-          var singleCb = "vlhSingleCb_" + Date.now();
-          window[singleCb] = function(data) {
-            try {
-              var entry = data && data.entry;
-              if (entry) {
-                var title = ((entry.title && entry.title.$t) || "HD Video Stream").replace(/\s+/g, " ").trim();
-                var html = (entry.content && entry.content.$t) || (entry.summary && entry.summary.$t) || "";
-                openUnlock({
-                  b: qB,
-                  p: qP,
-                  title: title,
-                  thumb: extractThumb(html, entry),
-                  link: extractDest(html)
+      function fetchManualVideos() {
+        fetch(ADMIN_DB_BASE + "/manual_videos.json?_=" + Date.now())
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (data && typeof data === "object") {
+              Object.keys(data).forEach(function(k) {
+                var v = data[k];
+                if (!v) return;
+                var key = "0_" + k;
+                if (seen[key]) return;
+                seen[key] = true;
+                allItems.push({
+                  b: "0",
+                  p: k,
+                  ts: Number(v.ts) || Date.now(),
+                  title: String(v.title || "Video Post").trim(),
+                  thumb: v.thumb || DEFAULT_THUMB,
+                  link: v.link || ""
                 });
-              }
-            } catch (e) {}
-            try { delete window[singleCb]; } catch (e) {}
-          };
-          var singleScript = document.createElement("script");
-          singleScript.src = targetBlog.replace(/\/+$/, "") + "/feeds/posts/default/" + encodeURIComponent(qP) + "?alt=json-in-script&_=" + Date.now() + "&callback=" + singleCb;
-          (document.body || document.head || document.documentElement).appendChild(singleScript);
-        }
-      } else if (qTitle || qLink) {
-        openUnlock({
-          title: qTitle || "HD Video Stream",
-          thumb: qThumb || DEFAULT_THUMB,
-          link: (qLink && !isBlockedUrl(qLink)) ? qLink : ""
-        });
+              });
+              refreshSortedGrid();
+            }
+          })
+          .catch(function() {});
       }
 
-      var seen = {};
-      var pending = BLOGS.length;
-
-      function onFeedDone() {
-        pending--;
-        if (pending <= 0) {
-          allItems.sort(function(a, b) {
-            return (b.ts || 0) - (a.ts || 0);
-          });
-          if (document.getElementById("homeView").style.display !== "none") {
-            renderGrid();
-          }
-        }
-      }
-
-      function injectJsonpScripts() {
-        var target = document.body || document.head || document.documentElement;
-        if (!target) return;
-
-        BLOGS.forEach(function(baseUrl, idx) {
-          var bNum = String(idx + 1);
-          var cbName = "vlhFeedCb_" + idx + "_" + Date.now();
-          window[cbName] = function(data) {
-            try {
-              var entries = (data && data.feed && data.feed.entry) ? data.feed.entry : [];
-              entries.forEach(function(entry) {
-                var title = ((entry.title && entry.title.$t) || "Video Post").replace(/\s+/g, " ").trim();
-                var pub = (entry.published && entry.published.$t) || "";
-                var postId = extractPostId(entry);
-                var key = bNum + "_" + (postId || (title + "__" + pub));
+      function fetchVidoraSource() {
+        if (!CFG.src3Enabled || !CFG.src3Url) return;
+        fetch(CFG.src3Url + "?_=" + Date.now())
+          .then(function(res) { return res.json(); })
+          .then(function(data) {
+            if (data && typeof data === "object") {
+              Object.keys(data).forEach(function(k) {
+                var m = data[k];
+                if (!m || m.status === "premium") return;
+                var key = "3_" + k;
                 if (seen[key]) return;
                 seen[key] = true;
 
-                var html = (entry.content && entry.content.$t) || (entry.summary && entry.summary.$t) || "";
+                var ts = m.createdAt ? Number(m.createdAt) : firebaseIdToTs(k);
                 allItems.push({
-                  b: bNum,
-                  p: postId,
-                  ts: pub ? Date.parse(pub) : 0,
-                  title: title,
-                  thumb: extractThumb(html, entry),
-                  link: extractDest(html)
+                  b: "3",
+                  p: k,
+                  ts: ts || 0,
+                  title: String(m.title || "Video Post").replace(/\s+/g, " ").trim(),
+                  thumb: m.poster ? String(m.poster).trim() : DEFAULT_THUMB,
+                  link: cleanVidoraVideoUrl(m)
                 });
               });
-            } catch (e) {
-              feedErrors.push("Parse error (" + baseUrl + ")");
+              refreshSortedGrid();
             }
-            try { delete window[cbName]; } catch (e) {}
-            onFeedDone();
-          };
+          })
+          .catch(function() {
+            feedErrors.push("Blocked/Failed: VIDORA Source");
+            refreshSortedGrid();
+          });
+      }
 
-          var s = document.createElement("script");
-          s.src = baseUrl.replace(/\/+$/, "") + "/feeds/posts/default?alt=json-in-script&orderby=published&max-results=150&_=" + Date.now() + "&callback=" + cbName;
-          s.onerror = function() {
-            feedErrors.push("Blocked/Failed: " + baseUrl);
-            try { delete window[cbName]; } catch (e) {}
-            onFeedDone();
-          };
-          target.appendChild(s);
-        });
+      function fetchAllBloggerPages(baseUrl, bNum, startIndex) {
+        var target = document.body || document.head || document.documentElement;
+        if (!target || !baseUrl) return;
+
+        var pageSize = 150;
+        var cbName = "vlhFeedCb_" + bNum + "_" + startIndex + "_" + Date.now();
+
+        window[cbName] = function(data) {
+          var entries = [];
+          var totalResults = 0;
+          try {
+            entries = (data && data.feed && data.feed.entry) ? data.feed.entry : [];
+            totalResults = parseInt(
+              (data && data.feed && data.feed.openSearch$totalResults && data.feed.openSearch$totalResults.$t) || "0",
+              10
+            );
+
+            entries.forEach(function(entry) {
+              var title = ((entry.title && entry.title.$t) || "Video Post").replace(/\s+/g, " ").trim();
+              var pub = (entry.published && entry.published.$t) || "";
+              var postId = extractPostId(entry);
+              var key = bNum + "_" + (postId || (title + "__" + pub));
+              if (seen[key]) return;
+              seen[key] = true;
+
+              var html = (entry.content && entry.content.$t) || (entry.summary && entry.summary.$t) || "";
+              allItems.push({
+                b: bNum,
+                p: postId,
+                ts: pub ? Date.parse(pub) : 0,
+                title: title,
+                thumb: extractThumb(html, entry),
+                link: extractDest(html)
+              });
+            });
+          } catch (e) {
+            feedErrors.push("Parse error (" + baseUrl + ")");
+          }
+
+          try { delete window[cbName]; } catch (e) {}
+          refreshSortedGrid();
+
+          var nextStart = startIndex + entries.length;
+          if (entries.length > 0 && (totalResults === 0 || nextStart <= totalResults) && entries.length >= pageSize) {
+            fetchAllBloggerPages(baseUrl, bNum, nextStart);
+          }
+        };
+
+        var s = document.createElement("script");
+        s.src = baseUrl.replace(/\/+$/, "") +
+          "/feeds/posts/default?alt=json-in-script&orderby=published&start-index=" + startIndex +
+          "&max-results=" + pageSize + "&_=" + Date.now() + "&callback=" + cbName;
+
+        s.onerror = function() {
+          if (startIndex === 1) feedErrors.push("Blocked/Failed: " + baseUrl);
+          try { delete window[cbName]; } catch (e) {}
+          refreshSortedGrid();
+        };
+        target.appendChild(s);
+      }
+
+      function handleDeepLink() {
+        var params = new URLSearchParams(window.location.search);
+        var qB = params.get("b");
+        var qP = params.get("p");
+        var qTitle = params.get("title");
+        var qThumb = params.get("thumb");
+        var qLink = params.get("link");
+
+        if (qB === "0" && qP) {
+          openUnlock({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
+          fetch(ADMIN_DB_BASE + "/manual_videos/" + encodeURIComponent(qP) + ".json?_=" + Date.now())
+            .then(function(r) { return r.json(); })
+            .then(function(v) {
+              if (v) {
+                openUnlock({ b: "0", p: qP, title: v.title || "Video", thumb: v.thumb || DEFAULT_THUMB, link: v.link || "" });
+              }
+            });
+        } else if (qB === "3" && qP) {
+          openUnlock({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
+          fetch("https://viral-video-b3e0d-default-rtdb.firebaseio.com/movies/" + encodeURIComponent(qP) + ".json?_=" + Date.now())
+            .then(function(r) { return r.json(); })
+            .then(function(m) {
+              if (m && m.status !== "premium") {
+                openUnlock({ b: "3", p: qP, title: (m.title || "HD Video Stream").trim(), thumb: m.poster || DEFAULT_THUMB, link: cleanVidoraVideoUrl(m) });
+              } else {
+                openUnlock({ b: "3", p: qP, title: "Video Not Available", thumb: DEFAULT_THUMB, link: "" });
+              }
+            });
+        } else if (qB && qP) {
+          var targetBlog = qB === "1" ? CFG.src1Url : (qB === "2" ? CFG.src2Url : "");
+          openUnlock({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
+          if (targetBlog) {
+            var singleCb = "vlhSingleCb_" + Date.now();
+            window[singleCb] = function(data) {
+              try {
+                var entry = data && data.entry;
+                if (entry) {
+                  var title = ((entry.title && entry.title.$t) || "HD Video Stream").replace(/\s+/g, " ").trim();
+                  var html = (entry.content && entry.content.$t) || (entry.summary && entry.summary.$t) || "";
+                  openUnlock({ b: qB, p: qP, title: title, thumb: extractThumb(html, entry), link: extractDest(html) });
+                }
+              } catch (e) {}
+              try { delete window[singleCb]; } catch (e) {}
+            };
+            var singleScript = document.createElement("script");
+            singleScript.src = targetBlog.replace(/\/+$/, "") + "/feeds/posts/default/" + encodeURIComponent(qP) + "?alt=json-in-script&_=" + Date.now() + "&callback=" + singleCb;
+            (document.body || document.head || document.documentElement).appendChild(singleScript);
+          }
+        } else if (qTitle || qLink) {
+          openUnlock({
+            title: qTitle || "HD Video Stream",
+            thumb: qThumb || DEFAULT_THUMB,
+            link: (qLink && !isBlockedUrl(qLink)) ? qLink : ""
+          });
+        }
+      }
+
+      function initSite() {
+        fetch(ADMIN_DB_BASE + "/hub_settings.json?_=" + Date.now())
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (data && typeof data === "object") {
+              CFG = Object.assign({}, CFG, data);
+            }
+          })
+          .catch(function() {})
+          .finally(function() {
+            applyAdminTexts();
+            injectMonetagScript();
+            handleDeepLink();
+            fetchManualVideos();
+            fetchVidoraSource();
+            if (CFG.src1Enabled && CFG.src1Url) fetchAllBloggerPages(CFG.src1Url, "1", 1);
+            if (CFG.src2Enabled && CFG.src2Url) fetchAllBloggerPages(CFG.src2Url, "2", 1);
+          });
       }
 
       if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", injectJsonpScripts);
+        document.addEventListener("DOMContentLoaded", initSite);
       } else {
-        injectJsonpScripts();
+        initSite();
       }
     })();
   </script>
