@@ -436,7 +436,7 @@
       </div>
     </div>
 
-    <!-- Video / Unlock View (এখানে শুধু Adsterra Website Ads চলবে) -->
+    <!-- Video / Unlock View (পেজ রিলোড হয়ে শুধু Adsterra Website Ads চলবে) -->
     <div id="unlockView" style="display:none;">
       <div class="section-bar">
         <button class="back-btn" onclick="goHome()" type="button">← সব ভিডিও দেখুন</button>
@@ -523,7 +523,6 @@
         monetagEnabled: true,
         monetagZone: "318347",
         monetagSrc: "https://quge5.com/88/tag.min.js",
-        /* Video Page-এর জন্য Adsterra Website Script (আপনার Adsterra Social Bar / Popunder স্ক্রিপ্ট URL) */
         adsterraWebScriptSrc: "https://biomanos.org/14/9ff16a8369d37f7c90195ba28f780d8e",
         src1Enabled: true,
         src1Url: "https://deshiviralbd827.blogspot.com",
@@ -778,12 +777,20 @@
         }
       };
 
-      /* Video Page ওপেন হলে Adsterra Website Ads চালু হবে */
-      function openUnlock(item) {
+      /* কার্ডে ক্লিক করলে পুরো পেজ রিলোড হয়ে ভিডিও পেজে যাবে (যাতে Monetag মুছে শুধু Adsterra লোড হয়) */
+      function navigateToVideoPage(item) {
         if (item.b != null && item.p) {
-          window.history.replaceState({}, document.title, "?b=" + encodeURIComponent(item.b) + "&p=" + encodeURIComponent(item.p));
+          window.location.href = window.location.pathname + "?b=" + encodeURIComponent(item.b) + "&p=" + encodeURIComponent(item.p);
+        } else {
+          window.location.href = window.location.pathname +
+            "?title=" + encodeURIComponent(item.title || "") +
+            "&thumb=" + encodeURIComponent(item.thumb || "") +
+            "&link=" + encodeURIComponent(item.link || "");
         }
+      }
 
+      /* ভিডিও পেজ রেন্ডার এবং শুধুমাত্র Adsterra লোড */
+      function renderVideoView(item) {
         loadVideoPageAdsterraAds();
         setupRandomButtonsForPost(item);
 
@@ -796,14 +803,13 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
-      /* Home Page-এ ফিরে গেলে Monetag Ads চালু হবে */
+      /* হোমপেজে ফিরলে পুরো পেজ রিলোড হয়ে শুধু Monetag লোড হবে */
       window.goHome = function() {
-        window.history.replaceState({}, document.title, window.location.pathname);
-        loadHomeMonetagAds();
-        document.getElementById("pageTitle").innerText = SITE_NAME;
-        document.getElementById("unlockView").style.display = "none";
-        document.getElementById("homeView").style.display = "block";
-        renderGrid();
+        if (window.location.search) {
+          window.location.href = window.location.pathname;
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       };
 
       function renderGrid() {
@@ -841,7 +847,7 @@
         sliceList.forEach(function(item) {
           var card = document.createElement("article");
           card.className = "card";
-          card.onclick = function() { openUnlock(item); };
+          card.onclick = function() { navigateToVideoPage(item); };
           card.innerHTML =
             '<div class="thumb-box">' +
               '<img src="' + item.thumb + '" alt="' + item.title.replace(/"/g, "&quot;") + '" loading="lazy" />' +
@@ -862,6 +868,12 @@
       };
 
       window.filterPosts = function() {
+        if (window.location.search) {
+          /* ভিডিও পেজে সার্চ করলে হোমপেজে রিলোড হয়ে সার্চ দেখাবে */
+          var val = document.getElementById("searchInput").value;
+          window.location.href = window.location.pathname + (val ? "?q=" + encodeURIComponent(val) : "");
+          return;
+        }
         renderGrid();
       };
 
@@ -1000,32 +1012,33 @@
         var qTitle = params.get("title");
         var qThumb = params.get("thumb");
         var qLink = params.get("link");
+        var qSearch = params.get("q");
 
-        /* সরাসরি Video Page লিংকে ঢুকলে শুধু Adsterra চলবে (Monetag নয়) */
+        /* ১. ভিডিও পেজ রুট: পেজ রিলোড হয়ে শুধু Adsterra Website Ads চলবে */
         if ((qB && qP) || qTitle || qLink) {
           if (qB === "0" && qP) {
-            openUnlock({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
+            renderVideoView({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
             fetch(ADMIN_DB_BASE + "/manual_videos/" + encodeURIComponent(qP) + ".json?_=" + Date.now())
               .then(function(r) { return r.json(); })
               .then(function(v) {
                 if (v) {
-                  openUnlock({ b: "0", p: qP, title: v.title || "Video", thumb: v.thumb || DEFAULT_THUMB, link: v.link || "" });
+                  renderVideoView({ b: "0", p: qP, title: v.title || "Video", thumb: v.thumb || DEFAULT_THUMB, link: v.link || "" });
                 }
               });
           } else if (qB === "3" && qP) {
-            openUnlock({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
+            renderVideoView({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
             fetch("https://viral-video-b3e0d-default-rtdb.firebaseio.com/movies/" + encodeURIComponent(qP) + ".json?_=" + Date.now())
               .then(function(r) { return r.json(); })
               .then(function(m) {
                 if (m && m.status !== "premium") {
-                  openUnlock({ b: "3", p: qP, title: (m.title || "HD Video Stream").trim(), thumb: m.poster || DEFAULT_THUMB, link: cleanVidoraVideoUrl(m) });
+                  renderVideoView({ b: "3", p: qP, title: (m.title || "HD Video Stream").trim(), thumb: m.poster || DEFAULT_THUMB, link: cleanVidoraVideoUrl(m) });
                 } else {
-                  openUnlock({ b: "3", p: qP, title: "Video Not Available", thumb: DEFAULT_THUMB, link: "" });
+                  renderVideoView({ b: "3", p: qP, title: "Video Not Available", thumb: DEFAULT_THUMB, link: "" });
                 }
               });
           } else if (qB && qP) {
             var targetBlog = qB === "1" ? CFG.src1Url : (qB === "2" ? CFG.src2Url : "");
-            openUnlock({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
+            renderVideoView({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
             if (targetBlog) {
               var singleCb = "vlhSingleCb_" + Date.now();
               window[singleCb] = function(data) {
@@ -1034,7 +1047,7 @@
                   if (entry) {
                     var title = ((entry.title && entry.title.$t) || "HD Video Stream").replace(/\s+/g, " ").trim();
                     var html = (entry.content && entry.content.$t) || (entry.summary && entry.summary.$t) || "";
-                    openUnlock({ b: qB, p: qP, title: title, thumb: extractThumb(html, entry), link: extractDest(html) });
+                    renderVideoView({ b: qB, p: qP, title: title, thumb: extractThumb(html, entry), link: extractDest(html) });
                   }
                 } catch (e) {}
                 try { delete window[singleCb]; } catch (e) {}
@@ -1044,16 +1057,24 @@
               (document.body || document.head || document.documentElement).appendChild(singleScript);
             }
           } else {
-            openUnlock({
+            renderVideoView({
               title: qTitle || "HD Video Stream",
               thumb: qThumb || DEFAULT_THUMB,
               link: (qLink && !isBlockedUrl(qLink)) ? qLink : ""
             });
           }
-        } else {
-          /* Home Page-এ থাকলে শুধু Monetag MultiTag চলবে */
-          loadHomeMonetagAds();
+          return;
         }
+
+        /* ২. হোমপেজ রুট: শুধুমাত্র Monetag MultiTag চলবে এবং সব ভিডিও লোড হবে */
+        if (qSearch) {
+          document.getElementById("searchInput").value = qSearch;
+        }
+        loadHomeMonetagAds();
+        fetchManualVideos();
+        fetchVidoraSource();
+        if (CFG.src1Enabled && CFG.src1Url) fetchAllBloggerPages(CFG.src1Url, "1", 1);
+        if (CFG.src2Enabled && CFG.src2Url) fetchAllBloggerPages(CFG.src2Url, "2", 1);
       }
 
       function initSite() {
@@ -1068,10 +1089,6 @@
           .finally(function() {
             applyAdminTexts();
             routeInitialPageAndAds();
-            fetchManualVideos();
-            fetchVidoraSource();
-            if (CFG.src1Enabled && CFG.src1Url) fetchAllBloggerPages(CFG.src1Url, "1", 1);
-            if (CFG.src2Enabled && CFG.src2Url) fetchAllBloggerPages(CFG.src2Url, "2", 1);
           });
       }
 
