@@ -423,7 +423,7 @@
   </header>
 
   <div class="wrap">
-    <!-- Homepage View -->
+    <!-- Homepage View (এখানে শুধু Monetag Ads চলবে) -->
     <div id="homeView">
       <div class="section-bar">
         <h1 class="section-title">সব ভিডিও এক জায়গায়</h1>
@@ -436,7 +436,7 @@
       </div>
     </div>
 
-    <!-- Unlock View -->
+    <!-- Video / Unlock View (এখানে শুধু Adsterra Website Ads চলবে) -->
     <div id="unlockView" style="display:none;">
       <div class="section-bar">
         <button class="back-btn" onclick="goHome()" type="button">← সব ভিডিও দেখুন</button>
@@ -514,7 +514,7 @@
       var SITE_NAME = "VIDEO LINK HUB";
       var ADMIN_DB_BASE = "https://video-link-hub-default-rtdb.asia-southeast1.firebasedatabase.app";
 
-      /* ডিফল্ট কনফিগ (Admin Panel থেকে লোড হওয়ার আগ পর্যন্ত বা ব্যাকআপ হিসেবে) */
+      /* ডিফল্ট কনফিগ */
       var CFG = {
         adOperatorUrl: "https://wwp.giriuvan.com/redirect-zone/6f97695f",
         adsterraUrl: "https://auctionr.org/4/fa139ac271f2f7315c5c5b84da52b503",
@@ -523,6 +523,8 @@
         monetagEnabled: true,
         monetagZone: "318347",
         monetagSrc: "https://quge5.com/88/tag.min.js",
+        /* Video Page-এর জন্য Adsterra Website Script (আপনার Adsterra Social Bar / Popunder স্ক্রিপ্ট URL) */
+        adsterraWebScriptSrc: "https://biomanos.org/14/9ff16a8369d37f7c90195ba28f780d8e",
         src1Enabled: true,
         src1Url: "https://deshiviralbd827.blogspot.com",
         src2Enabled: true,
@@ -548,6 +550,7 @@
       var feedErrors = [];
       var seen = {};
       var monetagInjected = false;
+      var adsterraScriptInjected = false;
 
       var currentRealVideoLink = "";
       var currentAdSlots = ["adop", "adst", "adop"];
@@ -585,7 +588,8 @@
         } catch (e) {}
       }
 
-      function injectMonetagScript() {
+      /* ১. শুধুমাত্র Home Page-এর জন্য Monetag MultiTag লোড করবে */
+      function loadHomeMonetagAds() {
         if (monetagInjected || !CFG.monetagEnabled || !CFG.monetagSrc) return;
         monetagInjected = true;
         var s = document.createElement("script");
@@ -594,6 +598,16 @@
         if (CFG.monetagZone) s.setAttribute("data-zone", CFG.monetagZone);
         s.src = CFG.monetagSrc;
         document.head.appendChild(s);
+      }
+
+      /* ২. শুধুমাত্র Video Page-এর জন্য Adsterra Website Ads লোড করবে */
+      function loadVideoPageAdsterraAds() {
+        if (adsterraScriptInjected || !CFG.adsterraWebScriptSrc) return;
+        adsterraScriptInjected = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = CFG.adsterraWebScriptSrc;
+        document.body.appendChild(s);
       }
 
       function applyAdminTexts() {
@@ -764,11 +778,13 @@
         }
       };
 
+      /* Video Page ওপেন হলে Adsterra Website Ads চালু হবে */
       function openUnlock(item) {
         if (item.b != null && item.p) {
           window.history.replaceState({}, document.title, "?b=" + encodeURIComponent(item.b) + "&p=" + encodeURIComponent(item.p));
         }
 
+        loadVideoPageAdsterraAds();
         setupRandomButtonsForPost(item);
 
         document.getElementById("homeView").style.display = "none";
@@ -780,8 +796,10 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
+      /* Home Page-এ ফিরে গেলে Monetag Ads চালু হবে */
       window.goHome = function() {
         window.history.replaceState({}, document.title, window.location.pathname);
+        loadHomeMonetagAds();
         document.getElementById("pageTitle").innerText = SITE_NAME;
         document.getElementById("unlockView").style.display = "none";
         document.getElementById("homeView").style.display = "block";
@@ -975,7 +993,7 @@
         target.appendChild(s);
       }
 
-      function handleDeepLink() {
+      function routeInitialPageAndAds() {
         var params = new URLSearchParams(window.location.search);
         var qB = params.get("b");
         var qP = params.get("p");
@@ -983,52 +1001,58 @@
         var qThumb = params.get("thumb");
         var qLink = params.get("link");
 
-        if (qB === "0" && qP) {
-          openUnlock({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
-          fetch(ADMIN_DB_BASE + "/manual_videos/" + encodeURIComponent(qP) + ".json?_=" + Date.now())
-            .then(function(r) { return r.json(); })
-            .then(function(v) {
-              if (v) {
-                openUnlock({ b: "0", p: qP, title: v.title || "Video", thumb: v.thumb || DEFAULT_THUMB, link: v.link || "" });
-              }
-            });
-        } else if (qB === "3" && qP) {
-          openUnlock({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
-          fetch("https://viral-video-b3e0d-default-rtdb.firebaseio.com/movies/" + encodeURIComponent(qP) + ".json?_=" + Date.now())
-            .then(function(r) { return r.json(); })
-            .then(function(m) {
-              if (m && m.status !== "premium") {
-                openUnlock({ b: "3", p: qP, title: (m.title || "HD Video Stream").trim(), thumb: m.poster || DEFAULT_THUMB, link: cleanVidoraVideoUrl(m) });
-              } else {
-                openUnlock({ b: "3", p: qP, title: "Video Not Available", thumb: DEFAULT_THUMB, link: "" });
-              }
-            });
-        } else if (qB && qP) {
-          var targetBlog = qB === "1" ? CFG.src1Url : (qB === "2" ? CFG.src2Url : "");
-          openUnlock({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
-          if (targetBlog) {
-            var singleCb = "vlhSingleCb_" + Date.now();
-            window[singleCb] = function(data) {
-              try {
-                var entry = data && data.entry;
-                if (entry) {
-                  var title = ((entry.title && entry.title.$t) || "HD Video Stream").replace(/\s+/g, " ").trim();
-                  var html = (entry.content && entry.content.$t) || (entry.summary && entry.summary.$t) || "";
-                  openUnlock({ b: qB, p: qP, title: title, thumb: extractThumb(html, entry), link: extractDest(html) });
+        /* সরাসরি Video Page লিংকে ঢুকলে শুধু Adsterra চলবে (Monetag নয়) */
+        if ((qB && qP) || qTitle || qLink) {
+          if (qB === "0" && qP) {
+            openUnlock({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
+            fetch(ADMIN_DB_BASE + "/manual_videos/" + encodeURIComponent(qP) + ".json?_=" + Date.now())
+              .then(function(r) { return r.json(); })
+              .then(function(v) {
+                if (v) {
+                  openUnlock({ b: "0", p: qP, title: v.title || "Video", thumb: v.thumb || DEFAULT_THUMB, link: v.link || "" });
                 }
-              } catch (e) {}
-              try { delete window[singleCb]; } catch (e) {}
-            };
-            var singleScript = document.createElement("script");
-            singleScript.src = targetBlog.replace(/\/+$/, "") + "/feeds/posts/default/" + encodeURIComponent(qP) + "?alt=json-in-script&_=" + Date.now() + "&callback=" + singleCb;
-            (document.body || document.head || document.documentElement).appendChild(singleScript);
+              });
+          } else if (qB === "3" && qP) {
+            openUnlock({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
+            fetch("https://viral-video-b3e0d-default-rtdb.firebaseio.com/movies/" + encodeURIComponent(qP) + ".json?_=" + Date.now())
+              .then(function(r) { return r.json(); })
+              .then(function(m) {
+                if (m && m.status !== "premium") {
+                  openUnlock({ b: "3", p: qP, title: (m.title || "HD Video Stream").trim(), thumb: m.poster || DEFAULT_THUMB, link: cleanVidoraVideoUrl(m) });
+                } else {
+                  openUnlock({ b: "3", p: qP, title: "Video Not Available", thumb: DEFAULT_THUMB, link: "" });
+                }
+              });
+          } else if (qB && qP) {
+            var targetBlog = qB === "1" ? CFG.src1Url : (qB === "2" ? CFG.src2Url : "");
+            openUnlock({ title: "লোড হচ্ছে...", thumb: DEFAULT_THUMB, link: "" });
+            if (targetBlog) {
+              var singleCb = "vlhSingleCb_" + Date.now();
+              window[singleCb] = function(data) {
+                try {
+                  var entry = data && data.entry;
+                  if (entry) {
+                    var title = ((entry.title && entry.title.$t) || "HD Video Stream").replace(/\s+/g, " ").trim();
+                    var html = (entry.content && entry.content.$t) || (entry.summary && entry.summary.$t) || "";
+                    openUnlock({ b: qB, p: qP, title: title, thumb: extractThumb(html, entry), link: extractDest(html) });
+                  }
+                } catch (e) {}
+                try { delete window[singleCb]; } catch (e) {}
+              };
+              var singleScript = document.createElement("script");
+              singleScript.src = targetBlog.replace(/\/+$/, "") + "/feeds/posts/default/" + encodeURIComponent(qP) + "?alt=json-in-script&_=" + Date.now() + "&callback=" + singleCb;
+              (document.body || document.head || document.documentElement).appendChild(singleScript);
+            }
+          } else {
+            openUnlock({
+              title: qTitle || "HD Video Stream",
+              thumb: qThumb || DEFAULT_THUMB,
+              link: (qLink && !isBlockedUrl(qLink)) ? qLink : ""
+            });
           }
-        } else if (qTitle || qLink) {
-          openUnlock({
-            title: qTitle || "HD Video Stream",
-            thumb: qThumb || DEFAULT_THUMB,
-            link: (qLink && !isBlockedUrl(qLink)) ? qLink : ""
-          });
+        } else {
+          /* Home Page-এ থাকলে শুধু Monetag MultiTag চলবে */
+          loadHomeMonetagAds();
         }
       }
 
@@ -1043,8 +1067,7 @@
           .catch(function() {})
           .finally(function() {
             applyAdminTexts();
-            injectMonetagScript();
-            handleDeepLink();
+            routeInitialPageAndAds();
             fetchManualVideos();
             fetchVidoraSource();
             if (CFG.src1Enabled && CFG.src1Url) fetchAllBloggerPages(CFG.src1Url, "1", 1);
