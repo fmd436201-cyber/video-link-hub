@@ -3,6 +3,8 @@ const BLOGS = {
   "2": "https://8kvideobd.blogspot.com"
 };
 
+const ADMIN_DB_BASE = "https://video-link-hub-default-rtdb.asia-southeast1.firebasedatabase.app";
+const VIDORA_BASE = "https://viral-video-b3e0d-default-rtdb.firebaseio.com/movies";
 const DEFAULT_THUMB = "https://via.placeholder.com/1280x720/0d1017/38bdf8?text=VIDEO+LINK+HUB";
 
 function upgradeBloggerImg(url) {
@@ -29,12 +31,33 @@ export default async (request, context) => {
     return response;
   }
 
-  if (b && p && BLOGS[b]) {
+  if (b === "0" && p) {
+    try {
+      const res = await fetch(`${ADMIN_DB_BASE}/manual_videos/${encodeURIComponent(p)}.json?_=${Date.now()}`);
+      if (res.ok) {
+        const v = await res.json();
+        if (v) {
+          title = (v.title || "VIDEO LINK HUB").replace(/\s+/g, " ").trim();
+          if (v.thumb) thumb = String(v.thumb).trim();
+        }
+      }
+    } catch (e) {}
+  } else if (b === "3" && p) {
+    try {
+      const fbUrl = `${VIDORA_BASE}/${encodeURIComponent(p)}.json?_=${Date.now()}`;
+      const res = await fetch(fbUrl);
+      if (res.ok) {
+        const m = await res.json();
+        if (m) {
+          title = (m.title || "VIDEO LINK HUB").replace(/\s+/g, " ").trim();
+          if (m.poster) thumb = String(m.poster).trim();
+        }
+      }
+    } catch (e) {}
+  } else if (b && p && BLOGS[b]) {
     try {
       const feedUrl = `${BLOGS[b]}/feeds/posts/default/${encodeURIComponent(p)}?alt=json&_=${Date.now()}`;
-      const res = await fetch(feedUrl, {
-        headers: { "Cache-Control": "no-cache" }
-      });
+      const res = await fetch(feedUrl);
       if (res.ok) {
         const data = await res.json();
         const entry = data && data.entry;
@@ -54,7 +77,7 @@ export default async (request, context) => {
 
   let html = await response.text();
   const safeTitle = (title || "VIDEO LINK HUB").replace(/"/g, "&quot;");
-  const safeThumb = upgradeBloggerImg(thumb).replace(/"/g, "&quot;");
+  const safeThumb = ((b === "3" || b === "0") ? (thumb || DEFAULT_THUMB) : upgradeBloggerImg(thumb)).replace(/"/g, "&quot;");
 
   const ogTags = `
     <meta property="og:type" content="website" />
